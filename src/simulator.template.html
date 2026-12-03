@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5f7f9"><meta name="review-mode" content="__REVIEW_MODE__"><title>Contamination sensitivity explorer</title><style>/*__STYLES__*/</style><style>/*__DYGRAPH_CSS__*/</style></head>
+<body>
+<a class="skip" href="#plots">Skip to charts</a>
+<citation-inspector id="scholarly" activation="both" panel-title="Source details">
+<header>
+  <h1>Contamination sensitivity explorer <small class="version">0.0.0 · Preview</small></h1>
+  <p>Detecting contamination with imperfect screening.</p>
+  <div class="toolbar">
+    <div class="global-controls" role="group" aria-label="Global controls">
+    <label for="scenario">Exogenous responses <select id="scenario" title="Choose illustrative exogenous response rates; human rates stay unchanged"><option value="neutral">Equal, 50% each</option><option value="floor">Equal, 2% each</option><option value="reversed">Reversed human rates</option><option value="faithful">Same as humans</option><option value="custom">Custom rates</option></select></label>
+    <button id="reset" type="button" title="Restore all default settings">Reset</button>
+    <button id="reset-zoom" type="button" title="Fit all four charts to the results and restore the full infiltration range">Fit all charts</button>
+    </div>
+    <div class="export-tools" role="group" aria-label="Share and download">
+      <button id="copy-link" type="button" aria-label="Copy settings link" title="Copy a link with the current settings"><span aria-hidden="true">↗</span> Link</button>
+      <button id="download-data" type="button" aria-label="Download data as JSON" title="Download settings and all numerical results as JSON" disabled><span aria-hidden="true">↓</span> Data</button>
+      <button id="download-png" type="button" aria-label="Download charts as PNG" title="Download all four charts at their current zoom as a PNG image" disabled><span aria-hidden="true">▧</span> PNG</button>
+      <button id="download-svg" type="button" aria-label="Download charts as SVG" title="Download all four charts at their current zoom as an editable SVG figure" disabled><span aria-hidden="true">◇</span> SVG</button>
+    </div>
+    <span id="status" class="run-status" role="status" aria-live="polite">Preparing simulation…</span>
+  </div>
+  <p id="export-status" class="export-status" role="status"></p>
+</header>
+<noscript>Enable JavaScript to run the simulator. The model and references below remain readable.</noscript>
+<main class="workspace">
+<aside aria-label="Simulation controls">
+  <fieldset><legend><button type="button" class="section-reset" data-reset="b0,b1" aria-label="Reset human response rates" title="Reset human response rates">↺</button>Human response rates</legend>
+    <div class="control"><div class="control-head"><label for="b0">Men <span aria-hidden="true">r<sub>b0</sub></span></label><output for="b0" id="b0-value"></output></div><input id="b0" type="range" min="0" max="1" step=".01" value=".60" aria-describedby="b0-help"><p id="b0-help" class="control-help">Probability of choosing sexual infidelity as more distressing.</p></div>
+    <div class="control"><div class="control-head"><label for="b1">Women <span aria-hidden="true">r<sub>b1</sub></span></label><output for="b1" id="b1-value"></output></div><input id="b1" type="range" min="0" max="1" step=".01" value=".17" aria-describedby="b1-help"><p id="b1-help" class="control-help">The same response probability for women.</p></div>
+  </fieldset>
+  <fieldset><legend><button type="button" class="section-reset" data-reset="e0,e1" aria-label="Reset exogenous response rates" title="Reset exogenous response rates">↺</button>Exogenous response rates</legend>
+    <div class="control"><div class="control-head"><label for="e0">Men <span aria-hidden="true">r<sub>e0</sub></span></label><output for="e0" id="e0-value"></output></div><input id="e0" type="range" min="0" max="1" step=".01" value=".5" aria-describedby="e0-help"><p id="e0-help" class="control-help">Response probability in exogenous records labeled as men.</p></div>
+    <div class="control"><div class="control-head"><label for="e1">Women <span aria-hidden="true">r<sub>e1</sub></span></label><output for="e1" id="e1-value"></output></div><input id="e1" type="range" min="0" max="1" step=".01" value=".5" aria-describedby="e1-help"><p id="e1-help" class="control-help">Response probability in exogenous records labeled as women.</p></div>
+  </fieldset>
+  <fieldset><legend><button type="button" class="section-reset" data-reset="de,db" aria-label="Reset screening" title="Reset screening">↺</button>Screening</legend>
+    <div class="control"><div class="control-head"><label for="de">Exogenous records detected</label><output for="de" id="de-value"></output></div><input id="de" type="range" min="0" max="1" step=".01" value=".8" aria-describedby="de-help"><p id="de-help" class="control-help">Sensitivity d<sub>e</sub>. Detected records are excluded; the false-negative rate is 1 − d<sub>e</sub>.</p></div>
+    <div class="control"><div class="control-head"><label for="db">Human records retained</label><output for="db" id="db-value"></output></div><input id="db" type="range" min="0" max="1" step=".01" value=".95" aria-describedby="db-help"><p id="db-help" class="control-help">Specificity d<sub>b</sub>. The false-positive rate is 1 − d<sub>b</sub>.</p></div>
+  </fieldset>
+  <fieldset><legend><button type="button" class="section-reset" data-reset="N,share" aria-label="Reset incoming sample" title="Reset incoming sample">↺</button>Incoming sample</legend>
+    <div class="control"><div class="control-head"><label for="N">Records N</label><output for="N" id="N-value"></output></div><input id="N" type="range" min="20" max="2000" step="2" value="202" aria-describedby="N-help"><p id="N-help" class="control-help">Total before screening. Raising infiltration replaces human records at fixed N.</p></div>
+    <div class="control"><div class="control-head"><label for="share">Records labeled as men</label><output for="share" id="share-value"></output></div><input id="share" type="range" min=".1" max=".9" step=".01" value=".5" aria-describedby="share-help"><p id="share-help" class="control-help">Group counts are fixed before source and screening are sampled.</p></div>
+  </fieldset>
+  <fieldset><legend><button type="button" class="section-reset" data-reset="f" aria-label="Reset selected infiltration" title="Reset selected infiltration">↺</button>Inspect an infiltration level</legend>
+    <div class="control"><div class="control-head"><label for="f">Exogenous fraction f<sub>e</sub></label><output for="f" id="f-value"></output></div><input id="f" type="range" min="0" max="1" step=".02" value=".26" aria-describedby="f-help"><p id="f-help" class="control-help">Moves the marker and updates the table. Every chart sweeps 0–100% infiltration.</p></div>
+  </fieldset>
+  <fieldset class="settings"><legend><button type="button" class="section-reset" data-reset="alpha,reps,seed" aria-label="Reset simulation settings" title="Reset simulation settings">↺</button>Simulation</legend>
+    <label class="settings-row" for="alpha">Significance α <select id="alpha" title="A result is significant when its Fisher p-value is below this threshold"><option value="0.001">.001</option><option value="0.01">.01</option><option value="0.05" selected>.05</option><option value="0.1">.1</option></select></label>
+    <label class="settings-row" for="reps">Samples per point <select id="reps" title="More samples reduce Monte Carlo uncertainty and take longer to calculate"><option value="500">500</option><option value="2000">2,000</option><option value="5000">5,000</option></select></label>
+    <label class="settings-row" for="seed">Random seed <input id="seed" title="Use the same seed and settings to reproduce a run" type="number" min="0" max="4294967295" step="1" value="1992"></label>
+    <p class="hint">Default human rates and N follow Buss et al. {cite doi:10.1111/j.1467-9280.1992.tb00038.x}. Equal group sizes are assumed. Exogenous presets are illustrative.</p>
+  </fieldset>
+</aside>
+<section class="plots" id="plots" aria-label="Infiltration results">
+  <div class="plot-key"><span class="key">No screening</span><span class="key screen">Screening</span><button id="open-model" type="button" aria-controls="model" title="Read the equations, assumptions, and simulation methods">Model</button></div>
+  <p id="zoom-help" class="hint">Drag to zoom. Double-click to reset. Keyboard on a chart: +, −, 0. The y-axis reset refits its vertical range.</p>
+  <div class="plot-grid">
+    <figure class="plot"><h2>Group difference</h2><figcaption>Men minus women, in percentage points. Zero means equal response rates; negative values mean women respond at a higher rate.</figcaption><div id="difference-chart" class="chart" role="group" aria-label="Group response difference across infiltration levels"></div><div id="difference-legend" class="legend"></div></figure>
+    <figure class="plot"><h2>Fisher p-value</h2><figcaption>Median and 10th–90th percentiles across simulated samples with both groups retained. Log scale; cutoff bands at .05, .01, and .001.</figcaption><div id="pvalue-chart" class="chart" role="group" aria-label="Distribution of two-sided Fisher p-values across infiltration levels"></div><div id="pvalue-legend" class="legend"></div><p class="threshold-note">Values below 10⁻¹² are drawn at the lower edge.</p></figure>
+    <figure class="plot"><h2 id="positive-title">Significant result: men &gt; women</h2><figcaption>Fraction of all samples with p &lt; α and a positive contrast. Shading is a 95% Monte Carlo interval; the 80% reference appears when in range.</figcaption><div id="positive-chart" class="chart" role="group" aria-label="Probability of significant men-greater-than-women results"></div><div id="positive-legend" class="legend"></div></figure>
+    <figure class="plot"><h2 id="negative-title">Significant result: women &gt; men</h2><figcaption>Fraction of all samples with p &lt; α and a negative contrast. Shading is a 95% Monte Carlo interval; the 80% reference appears when in range.</figcaption><div id="negative-chart" class="chart" role="group" aria-label="Probability of significant women-greater-than-men results"></div><div id="negative-legend" class="legend"></div></figure>
+  </div>
+  <section class="selection" aria-labelledby="selection-title"><h2 id="selection-title">At the selected infiltration level</h2><div id="selection-table" class="table-wrap"></div><p id="selection-note" class="hint"></p><div id="crossings" class="crossings"></div></section>
+
+  <details id="chart-data"><summary>Chart data</summary><div class="disclosure"><p>All infiltration levels, with the sampling percentiles and Monte Carlo intervals shown in the charts.</p><div id="chart-data-table" class="table-wrap"></div></div></details>
+</section>
+</main>
+<section class="details-section">
+<details id="model"><summary>Model and assumptions</summary><div class="disclosure">
+<p>For group $g\in\{0,1\}$, let $r_{bg}$ and $r_{eg}$ be the probabilities of the selected binary response in human and exogenous records. An incoming record is exogenous with probability $f_e$. Screening detects an exogenous record with sensitivity $d_e$, and retains a human record with specificity $d_b$.</p>
+<p>The retained fraction $k$, contamination among retained records $c$, and retained response probability $q_g$ are given below. The latter two are defined only when $k&gt;0$.</p>
+$$k=(1-f_e)d_b+f_e(1-d_e).$$ {#eq:retention}
+$$c=\frac{f_e(1-d_e)}{k},\qquad q_g=(1-c)r_{bg}+cr_{eg}. $$ {#eq:mixture}
+$$\Delta=q_0-q_1=(1-c)\Delta_b+c\Delta_e. $$ {#eq:contrast}
+<p>Here $\Delta_b=r_{b0}-r_{b1}$ and $\Delta_e=r_{e0}-r_{e1}$. When exogenous responses have no group difference, $\Delta=(1-c)\Delta_b$. An opposing difference can cancel and then reverse the contrast. Human-like exogenous responses can preserve the contrast despite contaminated provenance. The mixture follows established contamination modeling {cite doi:10.1214/16-EJS1216}; screening sensitivity and specificity are distinct from the fraction of positive flags {cite doi:10.1093/oxfordjournals.aje.a112510}.</p>
+<h3>What is held fixed</h3>
+<ul><li>Total incoming sample size and the two group counts are fixed. Infiltration replaces human records; it does not add records to a fixed human sample.</li><li>Infiltration is equally probable in both groups. Conditional on source, screening does not depend on group or response.</li><li>Records are independent. This model does not include duplicates, clustered LLM responses, adaptive attackers, or uncertainty in detector calibration.</li><li>The illustrative labels are men and women, and the response is choosing sexual rather than emotional infidelity as more distressing. Other two-group binary comparisons use the same mathematics.</li></ul>
+<h3>How the charts are computed</h3>
+<p>The group-difference chart shows the exact population mixture contrast. At each of 51 infiltration levels, the other charts generate independent incoming records, their source-specific responses, and screening decisions. Both analyses use the same incoming samples. A seeded generator uses the same random numbers across infiltration levels to make comparisons less noisy.</p>
+<p>Each analyzable 2×2 table receives a two-sided Fisher exact p-value, summing all fixed-margin table probabilities no larger than the observed table probability. Statistical significance means $p&lt;\alpha$. P-value ribbons are 10th–90th sampling percentiles, not confidence intervals. Rejection-probability ribbons are nominal 95% per-point Wilson intervals for Monte Carlo error, not simultaneous bands or uncertainty about the real-world assumptions.</p>
+<p>A sample with no retained records in either group cannot be tested. Such samples are omitted from p-value percentiles, counted as no rejection in directional probabilities, and reported in the table. If both groups remain but responses are constant, Fisher's p-value is 1.</p>
+<p>“Power” is appropriate for rejecting a specified false null. A significant mixture contrast can instead be reversed or manufactured relative to the human population. The two directional charts keep those outcomes separate. With equal human rates, both directions describe spurious human-group findings.</p>
+<h3>The Buss illustration</h3>
+<p>The defaults use human rates .60 and .17 and total $N=202$ from Buss et al. {cite doi:10.1111/j.1467-9280.1992.tb00038.x}. Equal group allocation—101 men and 101 women—is a planning assumption<!-- reviewer:omit:start -->, also used by Cox and Sagarin {cite doi:10.1007/s10508-026-03580-5}<!-- reviewer:omit:end -->, rather than a reported group split from Buss. The exogenous presets and detector settings are hypothetical, not empirical estimates of a particular LLM or detector.</p>
+</div></details>
+<details id="sources"><summary>Related research and references</summary><div class="disclosure">
+<p>Maniaci and Rogge {cite doi:10.1016/j.jrp.2013.09.008} simulate increasing inattention and examine effect sizes, power, and screening. Stosic and colleagues {cite doi:10.1177/25152459241231581} explain why careless responding can create or inflate associations and provide an earlier interactive correlation simulator. Their findings motivate exploring more than dilution; they do not calibrate this model's LLM rates.</p>
+<p>Castorena and colleagues {cite doi:10.1093/ijpor/edad007} find that fabricated interviews can have limited inferential effects when they mimic genuine responses. Contamination alone therefore does not determine the outcome: the contaminating distribution matters.</p>
+{cite endnote}
+</div></details>
+<details><summary>Reproduce and export a run</summary><div class="disclosure"><p>Version 0.0.0. All calculations run in this file. No data are uploaded. Downloaded results include the random seed, sample count, threshold, and model settings. PNG and SVG include all four charts at their current zoom, settings, and the Buss source. SVG retains editable vector paths and a text description.</p><p>A settings link stores the parameters after # in the address; these are not sent to the server. It reproduces the run when the simulator is hosted. A local file link works only where the file is available at the same location.</p></div></details>
+<details id="software-credits"><summary>Software credits and licenses</summary><div class="disclosure"><pre style="white-space:pre-wrap;font-size:.8rem">__LICENSES__</pre></div></details>
+</section>
+</citation-inspector>
+<script id="saved-settings" type="application/json">__SAVED_SETTINGS__</script>
+<script id="simulation-worker" type="text/plain">/*__WORKER__*/</script>
+<script>/*__DYGRAPH_JS__*/</script>
+<script>/*__MODEL__*/
+/*__UI__*/</script>
+<script type="module">/*__INSPECTOR__*/</script>
+</body></html>

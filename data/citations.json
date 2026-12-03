@@ -1,0 +1,545 @@
+{
+  "schema": "citation-inator.cache.v1",
+  "records": [
+    {
+      "id": "doi-10-1016-j-jrp-2013-09-008",
+      "state": "resolved",
+      "type": "article-journal",
+      "title": "Caring about carelessness: Participant inattention and its effects on research",
+      "authors": [
+        {
+          "family": "Maniaci",
+          "given": "Michael R."
+        },
+        {
+          "family": "Rogge",
+          "given": "Ronald D."
+        }
+      ],
+      "identifiers": [
+        {
+          "scheme": "doi",
+          "value": "10.1016/j.jrp.2013.09.008"
+        }
+      ],
+      "issued": [
+        2014,
+        2
+      ],
+      "containerTitle": "Journal of Research in Personality",
+      "volume": "48",
+      "issue": "",
+      "pages": "61-83",
+      "articleNumber": "",
+      "locations": [
+        {
+          "kind": "publisher",
+          "url": "https://doi.org/10.1016/j.jrp.2013.09.008",
+          "access": "unknown"
+        }
+      ],
+      "provenance": [
+        {
+          "provider": "Crossref",
+          "url": "https://api.crossref.org/works/10.1016%2Fj.jrp.2013.09.008",
+          "retrievedAt": "2026-12-03",
+          "note": "Identifier and bibliographic metadata checked. This does not verify the associated scientific claim."
+        }
+      ]
+    },
+    {
+      "id": "doi-10-1177-25152459241231581",
+      "state": "resolved",
+      "type": "article-journal",
+      "title": "Careless Responding: Why Many Findings Are Spurious or Spuriously Inflated",
+      "authors": [
+        {
+          "family": "Stosic",
+          "given": "Morgan D."
+        },
+        {
+          "family": "Murphy",
+          "given": "Brett A."
+        },
+        {
+          "family": "Duong",
+          "given": "Fred"
+        },
+        {
+          "family": "Fultz",
+          "given": "Amber A."
+        },
+        {
+          "family": "Harvey",
+          "given": "Summer E."
+        },
+        {
+          "family": "Bernieri",
+          "given": "Frank"
+        }
+      ],
+      "identifiers": [
+        {
+          "scheme": "doi",
+          "value": "10.1177/25152459241231581"
+        }
+      ],
+      "issued": [
+        2024,
+        1
+      ],
+      "containerTitle": "Advances in Methods and Practices in Psychological Science",
+      "volume": "7",
+      "issue": "1",
+      "pages": "",
+      "articleNumber": "25152459241231581",
+      "locations": [
+        {
+          "kind": "publisher",
+          "url": "https://doi.org/10.1177/25152459241231581",
+          "access": "unknown"
+        }
+      ],
+      "provenance": [
+        {
+          "provider": "Crossref",
+          "url": "https://api.crossref.org/works/10.1177/25152459241231581",
+          "retrievedAt": "2026-12-03",
+          "note": "Identifier and bibliographic metadata checked. This does not verify the associated scientific claim."
+        }
+      ]
+    },
+    {
+      "id": "doi-10-1214-16-ejs1216",
+      "state": "resolved",
+      "type": "article-journal",
+      "title": "A general decision theory for Huber’s ε-contamination model",
+      "authors": [
+        {
+          "family": "Chen",
+          "given": "Mengjie"
+        },
+        {
+          "family": "Gao",
+          "given": "Chao"
+        },
+        {
+          "family": "Ren",
+          "given": "Zhao"
+        }
+      ],
+      "identifiers": [
+        {
+          "scheme": "doi",
+          "value": "10.1214/16-ejs1216"
+        }
+      ],
+      "issued": [
+        2016,
+        1,
+        1
+      ],
+      "containerTitle": "Electronic Journal of Statistics",
+      "volume": "10",
+      "issue": "2",
+      "pages": "3752-3774",
+      "articleNumber": "",
+      "locations": [
+        {
+          "kind": "publisher",
+          "url": "https://doi.org/10.1214/16-ejs1216",
+          "access": "unknown"
+        }
+      ],
+      "provenance": [
+        {
+          "provider": "Crossref",
+          "url": "https://api.crossref.org/works/10.1214/16-EJS1216",
+          "retrievedAt": "2026-12-03",
+          "note": "Identifier and bibliographic metadata checked. This does not verify the associated scientific claim."
+        }
+      ],
+      "apaTitle": "A general decision theory for Huber’s ε-contamination model"
+    },
+    {
+      "id": "doi-10-1093-ijpor-edad007",
+      "state": "resolved",
+      "type": "article-journal",
+      "title": "How Worried Should We Be? The Implications of Fabricated Survey Data for Political Science",
+      "authors": [
+        {
+          "family": "Castorena",
+          "given": "Oscar"
+        },
+        {
+          "family": "Cohen",
+          "given": "Mollie J"
+        },
+        {
+          "family": "Lupu",
+          "given": "Noam"
+        },
+        {
+          "family": "Zechmeister",
+          "given": "Elizabeth J"
+        }
+      ],
+      "identifiers": [
+        {
+          "scheme": "doi",
+          "value": "10.1093/ijpor/edad007"
+        }
+      ],
+      "issued": [
+        2023,
+        3,
+        30
+      ],
+      "containerTitle": "International Journal of Public Opinion Research",
+      "volume": "35",
+      "issue": "2",
+      "pages": "",
+      "articleNumber": "edad007",
+      "locations": [
+        {
+          "kind": "publisher",
+          "url": "https://doi.org/10.1093/ijpor/edad007",
+          "access": "unknown"
+        }
+      ],
+      "provenance": [
+        {
+          "provider": "Crossref",
+          "url": "https://api.crossref.org/works/10.1093/ijpor/edad007",
+          "retrievedAt": "2026-12-03",
+          "note": "Identifier and bibliographic metadata checked. This does not verify the associated scientific claim."
+        }
+      ]
+    },
+    {
+      "id": "doi-10-1093-oxfordjournals-aje-a112510",
+      "state": "resolved",
+      "type": "article-journal",
+      "title": "Estimating prevalence from the results of a screening test",
+      "authors": [
+        {
+          "family": "Rogan",
+          "given": "Walter J."
+        },
+        {
+          "family": "Gladen",
+          "given": "Beth"
+        }
+      ],
+      "identifiers": [
+        {
+          "scheme": "doi",
+          "value": "10.1093/oxfordjournals.aje.a112510"
+        }
+      ],
+      "issued": [
+        1978,
+        1
+      ],
+      "containerTitle": "American Journal of Epidemiology",
+      "volume": "107",
+      "issue": "1",
+      "pages": "71-76",
+      "articleNumber": "",
+      "locations": [
+        {
+          "kind": "publisher",
+          "url": "https://doi.org/10.1093/oxfordjournals.aje.a112510",
+          "access": "unknown"
+        }
+      ],
+      "provenance": [
+        {
+          "provider": "Crossref",
+          "url": "https://api.crossref.org/works/10.1093%2Foxfordjournals.aje.a112510",
+          "retrievedAt": "2026-12-03",
+          "note": "Identifier and bibliographic metadata checked. This does not verify the associated scientific claim."
+        }
+      ],
+      "apaTitle": "Estimating prevalence from the results of a screening test"
+    },
+    {
+      "id": "doi-10-1177-0013164410366686",
+      "state": "resolved",
+      "type": "article-journal",
+      "title": "Random Responding as a Threat to the Validity of Effect Size Estimates in Correlational Research",
+      "authors": [
+        {
+          "family": "Credé",
+          "given": "Marcus"
+        }
+      ],
+      "identifiers": [
+        {
+          "scheme": "doi",
+          "value": "10.1177/0013164410366686"
+        }
+      ],
+      "issued": [
+        2010,
+        4,
+        28
+      ],
+      "containerTitle": "Educational and Psychological Measurement",
+      "volume": "70",
+      "issue": "4",
+      "pages": "596-612",
+      "articleNumber": "",
+      "locations": [
+        {
+          "kind": "publisher",
+          "url": "https://doi.org/10.1177/0013164410366686",
+          "access": "unknown"
+        }
+      ],
+      "provenance": [
+        {
+          "provider": "Crossref",
+          "url": "https://api.crossref.org/works/10.1177/0013164410366686",
+          "retrievedAt": "2026-12-03",
+          "note": "Identifier and bibliographic metadata checked. This does not verify the associated scientific claim."
+        }
+      ]
+    },
+    {
+      "id": "doi-10-1146-annurev-psych-040422-045007",
+      "state": "resolved",
+      "type": "article-journal",
+      "title": "Dealing with Careless Responding in Survey Data: Prevention, Identification, and Recommended Best Practices",
+      "authors": [
+        {
+          "family": "Ward",
+          "given": "M.K."
+        },
+        {
+          "family": "Meade",
+          "given": "Adam W."
+        }
+      ],
+      "identifiers": [
+        {
+          "scheme": "doi",
+          "value": "10.1146/annurev-psych-040422-045007"
+        }
+      ],
+      "issued": [
+        2023,
+        1,
+        18
+      ],
+      "containerTitle": "Annual Review of Psychology",
+      "volume": "74",
+      "issue": "1",
+      "pages": "577-596",
+      "articleNumber": "",
+      "locations": [
+        {
+          "kind": "publisher",
+          "url": "https://doi.org/10.1146/annurev-psych-040422-045007",
+          "access": "unknown"
+        }
+      ],
+      "provenance": [
+        {
+          "provider": "Crossref",
+          "url": "https://api.crossref.org/works/10.1146/annurev-psych-040422-045007",
+          "retrievedAt": "2026-12-03",
+          "note": "Identifier and bibliographic metadata checked. This does not verify the associated scientific claim."
+        }
+      ]
+    },
+    {
+      "id": "doi-10-1080-29984688-2025-2545754",
+      "state": "resolved",
+      "type": "article-journal",
+      "title": "The impact of AI-generated responses on environmental survey data from MTurk",
+      "authors": [
+        {
+          "family": "Peterson",
+          "given": "Ted"
+        }
+      ],
+      "identifiers": [
+        {
+          "scheme": "doi",
+          "value": "10.1080/29984688.2025.2545754"
+        }
+      ],
+      "issued": [
+        2025,
+        9,
+        3
+      ],
+      "containerTitle": "Journal of Applied Statistics: Environmental Statistics and Data Science",
+      "volume": "1",
+      "issue": "1-4",
+      "pages": "44-59",
+      "articleNumber": "",
+      "locations": [
+        {
+          "kind": "publisher",
+          "url": "https://doi.org/10.1080/29984688.2025.2545754",
+          "access": "unknown"
+        }
+      ],
+      "provenance": [
+        {
+          "provider": "Crossref",
+          "url": "https://api.crossref.org/works/10.1080%2F29984688.2025.2545754",
+          "retrievedAt": "2026-12-03",
+          "note": "Identifier and bibliographic metadata checked. This does not verify the associated scientific claim."
+        }
+      ]
+    },
+    {
+      "id": "doi-10-1214-aoms-1177699803",
+      "state": "resolved",
+      "type": "article-journal",
+      "title": "A Robust Version of the Probability Ratio Test",
+      "authors": [
+        {
+          "family": "Huber",
+          "given": "Peter J."
+        }
+      ],
+      "identifiers": [
+        {
+          "scheme": "doi",
+          "value": "10.1214/aoms/1177699803"
+        }
+      ],
+      "issued": [
+        1965,
+        12
+      ],
+      "containerTitle": "The Annals of Mathematical Statistics",
+      "volume": "36",
+      "issue": "6",
+      "pages": "1753-1758",
+      "articleNumber": "",
+      "locations": [
+        {
+          "kind": "publisher",
+          "url": "https://doi.org/10.1214/aoms/1177699803",
+          "access": "unknown"
+        }
+      ],
+      "provenance": [
+        {
+          "provider": "Crossref",
+          "url": "https://api.crossref.org/works/10.1214/aoms/1177699803",
+          "retrievedAt": "2026-12-03",
+          "note": "Identifier and bibliographic metadata checked. This does not verify the associated scientific claim."
+        }
+      ]
+    },
+    {
+      "id": "doi-10-1007-s10508-026-03580-5",
+      "state": "resolved",
+      "type": "article-journal",
+      "title": "Can LLMs Take Psychological Surveys? A Case Study Using DeepSeek Models on Studies of Jealousy and Consent",
+      "authors": [
+        {
+          "family": "Cox",
+          "given": "Randal"
+        },
+        {
+          "family": "Sagarin",
+          "given": "Brad J."
+        }
+      ],
+      "identifiers": [
+        {
+          "scheme": "doi",
+          "value": "10.1007/s10508-026-03580-5"
+        }
+      ],
+      "issued": [
+        2026,
+        10,
+        30
+      ],
+      "containerTitle": "Archives of Sexual Behavior",
+      "volume": "",
+      "issue": "",
+      "pages": "",
+      "articleNumber": "",
+      "locations": [
+        {
+          "kind": "publisher",
+          "url": "https://doi.org/10.1007/s10508-026-03580-5",
+          "access": "unknown"
+        }
+      ],
+      "provenance": [
+        {
+          "provider": "Crossref",
+          "url": "https://api.crossref.org/works/10.1007%2Fs10508-026-03580-5",
+          "retrievedAt": "2026-12-03",
+          "note": "Identifier and bibliographic metadata checked. This does not verify the associated scientific claim."
+        }
+      ],
+      "apaTitle": "Can LLMs take psychological surveys? A case study using DeepSeek models on studies of jealousy and consent",
+      "note": "Advance online publication; no final print pagination is asserted."
+    },
+    {
+      "id": "doi-10-1111-j-1467-9280-1992-tb00038-x",
+      "state": "resolved",
+      "type": "article-journal",
+      "title": "Sex Differences in Jealousy: Evolution, Physiology, and Psychology",
+      "authors": [
+        {
+          "family": "Buss",
+          "given": "David M."
+        },
+        {
+          "family": "Larsen",
+          "given": "Randy J."
+        },
+        {
+          "family": "Westen",
+          "given": "Drew"
+        },
+        {
+          "family": "Semmelroth",
+          "given": "Jennifer"
+        }
+      ],
+      "identifiers": [
+        {
+          "scheme": "doi",
+          "value": "10.1111/j.1467-9280.1992.tb00038.x"
+        }
+      ],
+      "issued": [
+        1992,
+        7
+      ],
+      "containerTitle": "Psychological Science",
+      "volume": "3",
+      "issue": "4",
+      "pages": "251-256",
+      "articleNumber": "",
+      "locations": [
+        {
+          "kind": "publisher",
+          "url": "https://doi.org/10.1111/j.1467-9280.1992.tb00038.x",
+          "access": "unknown"
+        }
+      ],
+      "provenance": [
+        {
+          "provider": "Crossref",
+          "url": "https://api.crossref.org/works/10.1111%2Fj.1467-9280.1992.tb00038.x",
+          "retrievedAt": "2026-12-03",
+          "note": "Identifier and bibliographic metadata checked. This does not verify the associated scientific claim."
+        }
+      ]
+    }
+  ]
+}

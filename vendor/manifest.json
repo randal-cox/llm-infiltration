@@ -1,0 +1,32 @@
+{
+  "cite": {
+    "version": "0.5.1",
+    "commit": "1bbee6573fc0fdf10deca9fccd6e59ea175a7f6a",
+    "repository": "https://github.com/randal-cox/cite.inator"
+  },
+  "draft": {
+    "repository": "https://github.com/randal-cox/draft.inator",
+    "checkoutHead": "2a7770e05db79e84ab8ea3443adb77abe6febd04",
+    "note": "Math helper copied from local working tree; exact content pinned by SHA-256, not claimed to be a released package."
+  },
+  "katex": {
+    "version": "0.16.11"
+  },
+  "dygraphs": {
+    "version": "2.2.1"
+  },
+  "sha256": {
+    "vendor/cite/LICENSE": "cfb2bfb5745657bdf7ef859260ae5b61b74fd93de99924c0fd4bf0ee4feba2e7",
+    "vendor/cite/THIRD_PARTY_LICENSES.txt": "a9dae804ba1b0db0552082fb1f1b3fef032d2f5ad27f2cd6f91cfe96b1380669",
+    "vendor/cite/citation-compiler.mjs": "f07ed16d3ad7cbfd8765340a3fb333ac84f6a898e0b8b2f2b73e322c3c4dcaab",
+    "vendor/cite/citation-inspector.css": "a12c4011ca341844637b81f1abbab50aa6eb39ba814eeb4ed2684a11d3a924fc",
+    "vendor/cite/citation-inspector.mjs": "2468687f1b18b976ad2ebeb23555bb97f28501cebaf79b68ee3d6de55fd6eda5",
+    "vendor/draft/LICENSE": "c6d12a2ea45072df189fde1d1af3abd79294ba5dcf39018ad9b088d05e790001",
+    "vendor/draft/math.mjs": "5035185f64b7f3d195f1c1dca7b23b6f31d4c05e659472c4799b1e55d1c6fd0f",
+    "vendor/dygraph.min.css": "26c4ef2356454f40e108e4d9649bf92139671cb49ef214ec1879fd8ffad848c9",
+    "vendor/dygraph.min.js": "79022073ab2d4276b204339c19131a686c7176c075c68317a46d6073225a6510",
+    "vendor/dygraphs-LICENSE.txt": "7a05d71a79ec23b337a133533f9ff6b8a2b0da6f7b54100ab70f013e3b2169ed",
+    "vendor/katex/LICENSE": "766ccc1f306c885aa45542a9846bbd0a505b27a0374f146778171c2254ce18e3",
+    "vendor/katex/katex.mjs": "3de582c88577c17a667658525d0387138a02467d822fda25cc00e5886ca496ef"
+  }
+}

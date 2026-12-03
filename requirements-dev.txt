@@ -1,0 +1,2 @@
+# Citation-file schema validation only; not a simulator dependency.
+cffconvert==2.0.0

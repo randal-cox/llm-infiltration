@@ -1,0 +1,18 @@
+{
+  "10.1214/16-ejs1216": {
+    "title": "A general decision theory for Huber’s ε-contamination model",
+    "apaTitle": "A general decision theory for Huber’s ε-contamination model"
+  },
+  "10.1093/oxfordjournals.aje.a112510": {
+    "title": "Estimating prevalence from the results of a screening test",
+    "apaTitle": "Estimating prevalence from the results of a screening test",
+    "authors": [
+      {"family": "Rogan", "given": "Walter J."},
+      {"family": "Gladen", "given": "Beth"}
+    ]
+  },
+  "10.1007/s10508-026-03580-5": {
+    "apaTitle": "Can LLMs take psychological surveys? A case study using DeepSeek models on studies of jealousy and consent",
+    "note": "Advance online publication; no final print pagination is asserted."
+  }
+}

@@ -1,0 +1,814 @@
+[
+  {
+    "requested_doi": "10.1016/j.jrp.2013.09.008",
+    "status": "metadata matched",
+    "doi": "10.1016/j.jrp.2013.09.008",
+    "title": [
+      "Caring about carelessness: Participant inattention and its effects on research"
+    ],
+    "authors": [
+      {
+        "given": "Michael R.",
+        "family": "Maniaci",
+        "sequence": "first",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Ronald D.",
+        "family": "Rogge",
+        "sequence": "additional",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      }
+    ],
+    "journal": [
+      "Journal of Research in Personality"
+    ],
+    "volume": "48",
+    "issue": null,
+    "page": "61-83",
+    "published": {
+      "date-parts": [
+        [
+          2014,
+          2
+        ]
+      ]
+    },
+    "checked": "2026-12-03",
+    "source": "https://api.crossref.org/works/10.1016%2Fj.jrp.2013.09.008"
+  },
+  {
+    "requested_doi": "10.1177/25152459241231581",
+    "status": "metadata matched",
+    "doi": "10.1177/25152459241231581",
+    "title": [
+      "Careless Responding: Why Many Findings Are Spurious or Spuriously Inflated"
+    ],
+    "authors": [
+      {
+        "ORCID": "https://orcid.org/0000-0001-7693-5521",
+        "authenticated-orcid": false,
+        "given": "Morgan D.",
+        "family": "Stosic",
+        "sequence": "first",
+        "affiliation": [
+          {
+            "name": "Department of Psychology, University of Maine, Orono, Maine"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "ORCID": "https://orcid.org/0000-0002-2619-9199",
+        "authenticated-orcid": false,
+        "given": "Brett A.",
+        "family": "Murphy",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Department of Psychology and Neuroscience, University of North Carolina at Chapel Hill, Chapel Hill, North Carolina"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "ORCID": "https://orcid.org/0000-0003-4825-2744",
+        "authenticated-orcid": false,
+        "given": "Fred",
+        "family": "Duong",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Department of Psychology, University of Toronto, Toronto, Ontario, Canada"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Amber A.",
+        "family": "Fultz",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "School of Psychological Science, Oregon State University, Corvallis, Oregon"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Summer E.",
+        "family": "Harvey",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Department of Psychology, Northeastern University, Boston, Massachusetts"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Frank",
+        "family": "Bernieri",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "School of Psychological Science, Oregon State University, Corvallis, Oregon"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      }
+    ],
+    "journal": [
+      "Advances in Methods and Practices in Psychological Science"
+    ],
+    "volume": "7",
+    "issue": "1",
+    "page": null,
+    "article-number": "25152459241231581",
+    "published": {
+      "date-parts": [
+        [
+          2024,
+          1
+        ]
+      ]
+    },
+    "published-print": {
+      "date-parts": [
+        [
+          2024,
+          1
+        ]
+      ]
+    },
+    "published-online": {
+      "date-parts": [
+        [
+          2024,
+          3,
+          15
+        ]
+      ]
+    },
+    "url": "https://doi.org/10.1177/25152459241231581",
+    "checked": "2026-12-03",
+    "source": "https://api.crossref.org/works/10.1177/25152459241231581"
+  },
+  {
+    "requested_doi": "10.1214/16-EJS1216",
+    "status": "metadata matched",
+    "doi": "10.1214/16-ejs1216",
+    "title": [
+      "A general decision theory for Huber\u2019s $\\epsilon$-contamination model"
+    ],
+    "authors": [
+      {
+        "given": "Mengjie",
+        "family": "Chen",
+        "sequence": "first",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Chao",
+        "family": "Gao",
+        "sequence": "additional",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Zhao",
+        "family": "Ren",
+        "sequence": "additional",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      }
+    ],
+    "journal": [
+      "Electronic Journal of Statistics"
+    ],
+    "volume": "10",
+    "issue": "2",
+    "page": "3752-3774",
+    "article-number": null,
+    "published": {
+      "date-parts": [
+        [
+          2016,
+          1,
+          1
+        ]
+      ]
+    },
+    "published-print": {
+      "date-parts": [
+        [
+          2016,
+          1,
+          1
+        ]
+      ]
+    },
+    "published-online": null,
+    "url": "https://doi.org/10.1214/16-ejs1216",
+    "checked": "2026-12-03",
+    "source": "https://api.crossref.org/works/10.1214/16-EJS1216"
+  },
+  {
+    "requested_doi": "10.1093/ijpor/edad007",
+    "status": "metadata matched",
+    "doi": "10.1093/ijpor/edad007",
+    "title": [
+      "How Worried Should We Be? The Implications of Fabricated Survey Data for Political Science"
+    ],
+    "authors": [
+      {
+        "given": "Oscar",
+        "family": "Castorena",
+        "sequence": "first",
+        "affiliation": [
+          {
+            "name": "Department of Political Science, Vanderbilt University , USA"
+          }
+        ],
+        "role": [
+          {
+            "role": "author",
+            "vocabulary": "crossref"
+          }
+        ]
+      },
+      {
+        "given": "Mollie J",
+        "family": "Cohen",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Department of Political Science, University of Georgia , USA"
+          }
+        ],
+        "role": [
+          {
+            "role": "author",
+            "vocabulary": "crossref"
+          }
+        ]
+      },
+      {
+        "ORCID": "https://orcid.org/0000-0001-9545-1864",
+        "authenticated-orcid": false,
+        "given": "Noam",
+        "family": "Lupu",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Department of Political Science, Vanderbilt University , USA"
+          }
+        ],
+        "role": [
+          {
+            "role": "author",
+            "vocabulary": "crossref"
+          }
+        ]
+      },
+      {
+        "given": "Elizabeth J",
+        "family": "Zechmeister",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Department of Political Science, Vanderbilt University , USA"
+          }
+        ],
+        "role": [
+          {
+            "role": "author",
+            "vocabulary": "crossref"
+          }
+        ]
+      }
+    ],
+    "journal": [
+      "International Journal of Public Opinion Research"
+    ],
+    "volume": "35",
+    "issue": "2",
+    "page": null,
+    "article-number": "edad007",
+    "published": {
+      "date-parts": [
+        [
+          2023,
+          3,
+          30
+        ]
+      ]
+    },
+    "published-print": {
+      "date-parts": [
+        [
+          2023,
+          6,
+          1
+        ]
+      ]
+    },
+    "published-online": {
+      "date-parts": [
+        [
+          2023,
+          3,
+          30
+        ]
+      ]
+    },
+    "url": "https://doi.org/10.1093/ijpor/edad007",
+    "checked": "2026-12-03",
+    "source": "https://api.crossref.org/works/10.1093/ijpor/edad007"
+  },
+  {
+    "requested_doi": "10.1093/oxfordjournals.aje.a112510",
+    "status": "metadata matched",
+    "doi": "10.1093/oxfordjournals.aje.a112510",
+    "title": [
+      "ESTIMATING PREVALENCE FROM THE RESULTS OF A SCREENING TEST"
+    ],
+    "authors": [
+      {
+        "given": "WALTER J.",
+        "family": "ROGAN",
+        "sequence": "first",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "BETH",
+        "family": "GLADEN",
+        "sequence": "additional",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      }
+    ],
+    "journal": [
+      "American Journal of Epidemiology"
+    ],
+    "volume": "107",
+    "issue": "1",
+    "page": "71-76",
+    "published": {
+      "date-parts": [
+        [
+          1978,
+          1
+        ]
+      ]
+    },
+    "checked": "2026-12-03",
+    "source": "https://api.crossref.org/works/10.1093%2Foxfordjournals.aje.a112510"
+  },
+  {
+    "requested_doi": "10.1177/0013164410366686",
+    "status": "metadata matched",
+    "doi": "10.1177/0013164410366686",
+    "title": [
+      "Random Responding as a Threat to the Validity of Effect Size Estimates in Correlational Research"
+    ],
+    "authors": [
+      {
+        "given": "Marcus",
+        "family": "Cred\u00e9",
+        "sequence": "first",
+        "affiliation": [
+          {
+            "name": "State University of New York at Albany, Albany, NY, USA,"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      }
+    ],
+    "journal": [
+      "Educational and Psychological Measurement"
+    ],
+    "volume": "70",
+    "issue": "4",
+    "page": "596-612",
+    "article-number": null,
+    "published": {
+      "date-parts": [
+        [
+          2010,
+          4,
+          28
+        ]
+      ]
+    },
+    "published-print": {
+      "date-parts": [
+        [
+          2010,
+          8
+        ]
+      ]
+    },
+    "published-online": {
+      "date-parts": [
+        [
+          2010,
+          4,
+          28
+        ]
+      ]
+    },
+    "url": "https://doi.org/10.1177/0013164410366686",
+    "checked": "2026-12-03",
+    "source": "https://api.crossref.org/works/10.1177/0013164410366686"
+  },
+  {
+    "requested_doi": "10.1146/annurev-psych-040422-045007",
+    "status": "metadata matched",
+    "doi": "10.1146/annurev-psych-040422-045007",
+    "title": [
+      "Dealing with Careless Responding in Survey Data: Prevention, Identification, and Recommended Best Practices"
+    ],
+    "authors": [
+      {
+        "given": "M.K.",
+        "family": "Ward",
+        "sequence": "first",
+        "affiliation": [
+          {
+            "name": "Tacoma, Washington, USA;"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Adam W.",
+        "family": "Meade",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "Department of Psychology, North Carolina State University, Raleigh, North Carolina, USA;"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      }
+    ],
+    "journal": [
+      "Annual Review of Psychology"
+    ],
+    "volume": "74",
+    "issue": "1",
+    "page": "577-596",
+    "article-number": null,
+    "published": {
+      "date-parts": [
+        [
+          2023,
+          1,
+          18
+        ]
+      ]
+    },
+    "published-print": {
+      "date-parts": [
+        [
+          2023,
+          1,
+          18
+        ]
+      ]
+    },
+    "published-online": null,
+    "url": "https://doi.org/10.1146/annurev-psych-040422-045007",
+    "checked": "2026-12-03",
+    "source": "https://api.crossref.org/works/10.1146/annurev-psych-040422-045007"
+  },
+  {
+    "requested_doi": "10.1080/29984688.2025.2545754",
+    "status": "metadata matched",
+    "doi": "10.1080/29984688.2025.2545754",
+    "title": [
+      "The impact of AI-generated responses on environmental survey data from MTurk"
+    ],
+    "authors": [
+      {
+        "ORCID": "https://orcid.org/0000-0002-9175-9551",
+        "authenticated-orcid": false,
+        "given": "Ted",
+        "family": "Peterson",
+        "sequence": "first",
+        "affiliation": [
+          {
+            "name": "University of North Texas",
+            "place": [
+              "Denton, USA"
+            ]
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      }
+    ],
+    "journal": [
+      "Journal of Applied Statistics: Environmental Statistics and Data Science"
+    ],
+    "volume": "1",
+    "issue": "1-4",
+    "page": "44-59",
+    "published": {
+      "date-parts": [
+        [
+          2025,
+          9,
+          3
+        ]
+      ]
+    },
+    "checked": "2026-12-03",
+    "source": "https://api.crossref.org/works/10.1080%2F29984688.2025.2545754"
+  },
+  {
+    "requested_doi": "10.1214/aoms/1177699803",
+    "status": "metadata matched",
+    "doi": "10.1214/aoms/1177699803",
+    "title": [
+      "A Robust Version of the Probability Ratio Test"
+    ],
+    "authors": [
+      {
+        "given": "Peter J.",
+        "family": "Huber",
+        "sequence": "first",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      }
+    ],
+    "journal": [
+      "The Annals of Mathematical Statistics"
+    ],
+    "volume": "36",
+    "issue": "6",
+    "page": "1753-1758",
+    "article-number": null,
+    "published": {
+      "date-parts": [
+        [
+          1965,
+          12
+        ]
+      ]
+    },
+    "published-print": {
+      "date-parts": [
+        [
+          1965,
+          12
+        ]
+      ]
+    },
+    "published-online": null,
+    "url": "https://doi.org/10.1214/aoms/1177699803",
+    "checked": "2026-12-03",
+    "source": "https://api.crossref.org/works/10.1214/aoms/1177699803"
+  },
+  {
+    "requested_doi": "10.1007/s10508-026-03580-5",
+    "status": "metadata matched",
+    "doi": "10.1007/s10508-026-03580-5",
+    "title": [
+      "Can LLMs Take Psychological Surveys? A Case Study Using DeepSeek Models on Studies of Jealousy and Consent"
+    ],
+    "authors": [
+      {
+        "ORCID": "https://orcid.org/0009-0002-3427-7190",
+        "authenticated-orcid": false,
+        "given": "Randal",
+        "family": "Cox",
+        "sequence": "first",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "ORCID": "https://orcid.org/0000-0002-1419-9335",
+        "authenticated-orcid": false,
+        "given": "Brad J.",
+        "family": "Sagarin",
+        "sequence": "additional",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      }
+    ],
+    "journal": [
+      "Archives of Sexual Behavior"
+    ],
+    "volume": null,
+    "issue": null,
+    "page": null,
+    "article-number": null,
+    "published": {
+      "date-parts": [
+        [
+          2026,
+          10,
+          30
+        ]
+      ]
+    },
+    "checked": "2026-12-03",
+    "source": "https://api.crossref.org/works/10.1007%2Fs10508-026-03580-5"
+  },
+  {
+    "requested_doi": "10.1111/j.1467-9280.1992.tb00038.x",
+    "status": "metadata matched",
+    "doi": "10.1111/j.1467-9280.1992.tb00038.x",
+    "title": [
+      "Sex Differences in Jealousy: Evolution, Physiology, and                     Psychology"
+    ],
+    "authors": [
+      {
+        "given": "David M.",
+        "family": "Buss",
+        "sequence": "first",
+        "affiliation": [
+          {
+            "name": "University of Michigan"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Randy J.",
+        "family": "Larsen",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "University of Michigan"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Drew",
+        "family": "Westen",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "University of Michigan"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "Jennifer",
+        "family": "Semmelroth",
+        "sequence": "additional",
+        "affiliation": [
+          {
+            "name": "University of Michigan"
+          }
+        ],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      }
+    ],
+    "journal": [
+      "Psychological Science"
+    ],
+    "volume": "3",
+    "issue": "4",
+    "page": "251-256",
+    "article-number": null,
+    "published": {
+      "date-parts": [
+        [
+          1992,
+          7
+        ]
+      ]
+    },
+    "checked": "2026-12-03",
+    "source": "https://api.crossref.org/works/10.1111%2Fj.1467-9280.1992.tb00038.x"
+  }
+]

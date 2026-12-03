@@ -1,0 +1,21 @@
+{
+  "name": "contamination-sensitivity-explorer",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "repository": "https://github.com/randal-cox/llm-infiltration.git",
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "build:check": "node tools/build.mjs --check",
+    "test": "node --test test/*.test.mjs",
+    "test:browser": "node test/browser.mjs",
+    "check": "npm run build:check && npm test && python3 tools/reference.py --check && npm run test:browser"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}

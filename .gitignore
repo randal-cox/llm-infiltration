@@ -1,0 +1,11 @@
+node_modules/
+test-results/
+tmp/
+.DS_Store
+.venv/
+__pycache__/
+_site/
+.review-private/
+# The supplied published-paper copy is a local reference, not project software.
+# Link its DOI in public artifacts; redistribution is not granted by our MIT license.
+data/*.pdf

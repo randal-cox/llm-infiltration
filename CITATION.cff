@@ -1,0 +1,34 @@
+cff-version: 1.2.0
+message: "Please cite this software when using the explorer. The motivating paper is listed as a reference."
+type: software
+title: "LLM infiltration: A binary-outcome sensitivity explorer"
+authors:
+  - family-names: Cox
+    given-names: Randal
+    orcid: "https://orcid.org/0009-0002-3427-7190"
+  - family-names: Sagarin
+    given-names: Brad J.
+    orcid: "https://orcid.org/0000-0002-1419-9335"
+version: 0.0.0
+repository-code: "https://github.com/randal-cox/llm-infiltration"
+url: "https://randal-cox.github.io/llm-infiltration/simulator.html"
+license: MIT
+keywords:
+  - survey contamination
+  - large language models
+  - sensitivity analysis
+  - Fisher exact test
+references:
+  - type: article
+    title: "Can LLMs Take Psychological Surveys? A Case Study Using DeepSeek Models on Studies of Jealousy and Consent"
+    authors:
+      - family-names: Cox
+        given-names: Randal
+        orcid: "https://orcid.org/0009-0002-3427-7190"
+      - family-names: Sagarin
+        given-names: Brad J.
+        orcid: "https://orcid.org/0000-0002-1419-9335"
+    journal: Archives of Sexual Behavior
+    year: 2026
+    doi: "10.1007/s10508-026-03580-5"
+    notes: "Advance online publication; do not infer final print pagination."
