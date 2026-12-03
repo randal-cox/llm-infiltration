@@ -1,0 +1,142 @@
+{
+  "repository": "https://github.com/randal-cox/draft.inator",
+  "core": {
+    "tag": "v0.4.0",
+    "commit": "63aef9302f340e1e5e147e30529cec2784643bf1"
+  },
+  "equationAddon": {
+    "commit": "2a7770e05db79e84ab8ea3443adb77abe6febd04",
+    "branch": "refactor/math-and-word-figures",
+    "status": "Public branch commit, not in the v0.4.0 release or current main",
+    "publicRawFetchWithoutCredentials": true
+  },
+  "files": [
+    {
+      "file": "vendor/draft-editor/LICENSE",
+      "sourcePath": "LICENSE",
+      "ref": "63aef9302f340e1e5e147e30529cec2784643bf1",
+      "url": "https://raw.githubusercontent.com/randal-cox/draft.inator/63aef9302f340e1e5e147e30529cec2784643bf1/LICENSE",
+      "sha256": "c6d12a2ea45072df189fde1d1af3abd79294ba5dcf39018ad9b088d05e790001",
+      "bytes": 1082
+    },
+    {
+      "file": "vendor/draft-editor/src/editor/editor.js",
+      "sourcePath": "src/editor/editor.js",
+      "ref": "63aef9302f340e1e5e147e30529cec2784643bf1",
+      "url": "https://raw.githubusercontent.com/randal-cox/draft.inator/63aef9302f340e1e5e147e30529cec2784643bf1/src/editor/editor.js",
+      "sha256": "dcc18b021bb5b1ff47069376fd6eba45b0fd931f7f9dab63a548fa4673629098",
+      "bytes": 42443
+    },
+    {
+      "file": "vendor/draft-editor/src/editor/editor.css",
+      "sourcePath": "src/editor/editor.css",
+      "ref": "63aef9302f340e1e5e147e30529cec2784643bf1",
+      "url": "https://raw.githubusercontent.com/randal-cox/draft.inator/63aef9302f340e1e5e147e30529cec2784643bf1/src/editor/editor.css",
+      "sha256": "5d55f487ef996bb3da8c68eba75ce38af9893dfee38d0b880f1969b23cde1ce5",
+      "bytes": 26594
+    },
+    {
+      "file": "vendor/draft-editor/src/editor/forms.js",
+      "sourcePath": "src/editor/forms.js",
+      "ref": "63aef9302f340e1e5e147e30529cec2784643bf1",
+      "url": "https://raw.githubusercontent.com/randal-cox/draft.inator/63aef9302f340e1e5e147e30529cec2784643bf1/src/editor/forms.js",
+      "sha256": "cd831db7ddbfd113cb42098dc425dd0cd0282fb2fa70f0cee6dbecb1ebdedcc1",
+      "bytes": 8617
+    },
+    {
+      "file": "vendor/draft-editor/src/editor/frontmatter.js",
+      "sourcePath": "src/editor/frontmatter.js",
+      "ref": "63aef9302f340e1e5e147e30529cec2784643bf1",
+      "url": "https://raw.githubusercontent.com/randal-cox/draft.inator/63aef9302f340e1e5e147e30529cec2784643bf1/src/editor/frontmatter.js",
+      "sha256": "9d03eade365241fa18461061894ab73ff0af164156c18207135db0ce12a1afbd",
+      "bytes": 920
+    },
+    {
+      "file": "vendor/draft-editor/src/editor/details.js",
+      "sourcePath": "src/editor/details.js",
+      "ref": "63aef9302f340e1e5e147e30529cec2784643bf1",
+      "url": "https://raw.githubusercontent.com/randal-cox/draft.inator/63aef9302f340e1e5e147e30529cec2784643bf1/src/editor/details.js",
+      "sha256": "b07f091a5ec6faef8ff42180874f99c18358bb99425c243833858ed5aa97f3bf",
+      "bytes": 16934
+    },
+    {
+      "file": "vendor/draft-editor/src/editor/yaml.js",
+      "sourcePath": "src/editor/yaml.js",
+      "ref": "63aef9302f340e1e5e147e30529cec2784643bf1",
+      "url": "https://raw.githubusercontent.com/randal-cox/draft.inator/63aef9302f340e1e5e147e30529cec2784643bf1/src/editor/yaml.js",
+      "sha256": "e34051476f0f0291ecc104cf313773a0efc047027cf55c7b8c140f2f60cb71a6",
+      "bytes": 11464
+    },
+    {
+      "file": "vendor/draft-editor/src/editor/picker.js",
+      "sourcePath": "src/editor/picker.js",
+      "ref": "63aef9302f340e1e5e147e30529cec2784643bf1",
+      "url": "https://raw.githubusercontent.com/randal-cox/draft.inator/63aef9302f340e1e5e147e30529cec2784643bf1/src/editor/picker.js",
+      "sha256": "c4a8d282e7ca3417bf3289694528757b6c9973ea9eb414235f0a20005573fe7e",
+      "bytes": 9219
+    },
+    {
+      "file": "vendor/draft-editor/src/editor/importer.js",
+      "sourcePath": "src/editor/importer.js",
+      "ref": "63aef9302f340e1e5e147e30529cec2784643bf1",
+      "url": "https://raw.githubusercontent.com/randal-cox/draft.inator/63aef9302f340e1e5e147e30529cec2784643bf1/src/editor/importer.js",
+      "sha256": "2416491ebcb0cc2014818f813ba7359018675b2542f6c5dc9ecce335f0793b45",
+      "bytes": 35817
+    },
+    {
+      "file": "vendor/draft-editor/src/blocks/citation.js",
+      "sourcePath": "src/blocks/citation.js",
+      "ref": "63aef9302f340e1e5e147e30529cec2784643bf1",
+      "url": "https://raw.githubusercontent.com/randal-cox/draft.inator/63aef9302f340e1e5e147e30529cec2784643bf1/src/blocks/citation.js",
+      "sha256": "4a280a4f3d967af6a9804de5888fa318c42c8a3e9e7162ed44fc03d93e603e39",
+      "bytes": 10323
+    },
+    {
+      "file": "vendor/draft-editor/src/blocks/figure.js",
+      "sourcePath": "src/blocks/figure.js",
+      "ref": "63aef9302f340e1e5e147e30529cec2784643bf1",
+      "url": "https://raw.githubusercontent.com/randal-cox/draft.inator/63aef9302f340e1e5e147e30529cec2784643bf1/src/blocks/figure.js",
+      "sha256": "20fbfd3a979fe86e372c6abff7837a4a4ab4056309ab2f41b2be25157b45fb76",
+      "bytes": 7791
+    },
+    {
+      "file": "vendor/draft-editor/equation-addon/src/editor/equation.js",
+      "sourcePath": "src/editor/equation.js",
+      "ref": "2a7770e05db79e84ab8ea3443adb77abe6febd04",
+      "url": "https://raw.githubusercontent.com/randal-cox/draft.inator/2a7770e05db79e84ab8ea3443adb77abe6febd04/src/editor/equation.js",
+      "sha256": "1d7f699e2d1f2faba1666e019bdf7e4460047f5dc4c45a5e3751a50da8fe1925",
+      "bytes": 10328
+    },
+    {
+      "file": "vendor/draft-editor/equation-addon/src/editor/crossref.js",
+      "sourcePath": "src/editor/crossref.js",
+      "ref": "2a7770e05db79e84ab8ea3443adb77abe6febd04",
+      "url": "https://raw.githubusercontent.com/randal-cox/draft.inator/2a7770e05db79e84ab8ea3443adb77abe6febd04/src/editor/crossref.js",
+      "sha256": "173864c727dbd2e5c50307bd749d25d97be3a2062e92a03bbe8dad1a5124e314",
+      "bytes": 4032
+    },
+    {
+      "file": "vendor/draft-editor/equation-addon/src/math/math.js",
+      "sourcePath": "src/math/math.js",
+      "ref": "2a7770e05db79e84ab8ea3443adb77abe6febd04",
+      "url": "https://raw.githubusercontent.com/randal-cox/draft.inator/2a7770e05db79e84ab8ea3443adb77abe6febd04/src/math/math.js",
+      "sha256": "5035185f64b7f3d195f1c1dca7b23b6f31d4c05e659472c4799b1e55d1c6fd0f",
+      "bytes": 4147
+    },
+    {
+      "file": "vendor/draft-editor/equation-addon/src/editor/editor.css",
+      "sourcePath": "src/editor/editor.css",
+      "ref": "2a7770e05db79e84ab8ea3443adb77abe6febd04",
+      "url": "https://raw.githubusercontent.com/randal-cox/draft.inator/2a7770e05db79e84ab8ea3443adb77abe6febd04/src/editor/editor.css",
+      "sha256": "2ef89953d45e1e7339ae2a7937177d6d1af49d5eee6de2b55df88aaf5a8a088e",
+      "bytes": 31110
+    },
+    {
+      "file": "vendor/draft-editor/equation-addon/equation.css",
+      "derivedFrom": "vendor/draft-editor/equation-addon/src/editor/editor.css",
+      "derivation": "MathML/cross-reference and Equation-dialog sections before the next section comment",
+      "sha256": "aff70a1c8198ef926d0101f83da967589e5b213b4063989491ffcf5636275409",
+      "bytes": 2692
+    }
+  ]
+}

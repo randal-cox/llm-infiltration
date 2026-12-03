@@ -1,3 +1,4 @@
+import {prepareLetterFixture} from './fixture-pages.mjs';
 import {chromium,firefox,webkit} from 'playwright';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -8,6 +9,7 @@ const engine=process.env.BROWSER_ENGINE||'chromium';
 assert.ok(['chromium','firefox','webkit'].includes(engine));
 const root=path.resolve(import.meta.dirname,'..'),out=path.join(root,'test-results','math-layout',engine);
 await fs.mkdir(out,{recursive:true});
+const letterFixture=await prepareLetterFixture(out);
 const browser=await ({chromium,firefox,webkit})[engine].launch({headless:true,...(engine==='chromium'&&process.env.BROWSER_EXECUTABLE?{executablePath:process.env.BROWSER_EXECUTABLE}:{})});
 const receipts=[];
 try{
@@ -15,7 +17,7 @@ try{
   for(const name of ['letter','simulator','simulator-review']){
     for(const width of [390,768,1280,2560]){
       await page.setViewportSize({width,height:1000});
-      await page.goto(pathToFileURL(path.join(root,name+'.html')).href);
+      await page.goto(name==='letter'?letterFixture.url:pathToFileURL(path.join(root,name+'.html')).href);
       if(name!=='letter')await page.locator('#model').evaluate(el=>el.open=true);
       const geometry=await page.locator('.di-equation').evaluateAll(rows=>rows.map(row=>{
         const math=row.querySelector('math'),number=row.querySelector('.di-eq-number'),body=row.querySelector('.katex');

@@ -1,3 +1,4 @@
+import {prepareLetterFixture} from './fixture-pages.mjs';
 import {chromium,firefox,webkit} from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
 import assert from 'node:assert/strict';
@@ -13,6 +14,7 @@ assert.ok(engines[engine],`Unsupported BROWSER_ENGINE: ${engine}`);
 const root=path.resolve(import.meta.dirname,'..');
 const out=path.join(root,'test-results','accessibility',engine);
 await fs.mkdir(out,{recursive:true});
+const letterFixture=await prepareLetterFixture(out);
 const browser=await engines[engine].launch({headless:true,...(engine==='chromium'&&process.env.BROWSER_EXECUTABLE?{executablePath:process.env.BROWSER_EXECUTABLE}:{})});
 const context=await browser.newContext({viewport:{width:1280,height:1000}});
 if(engine==='webkit')await context.route(/^https?:\/\//,route=>route.abort('internetdisconnected'));
@@ -21,7 +23,7 @@ const page=await context.newPage(),errors=[],network=[],audits=[],checks=[];
 page.on('pageerror',e=>errors.push(e.message));
 page.on('request',r=>{if(/^https?:/.test(r.url()))network.push(r.url());});
 const tags=['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa','best-practice'];
-const hashes=Object.fromEntries(await Promise.all(['simulator.html','simulator-review.html','letter.html'].map(async file=>[file,createHash('sha256').update(await fs.readFile(path.join(root,file))).digest('hex')])));
+const hashes=Object.fromEntries(await Promise.all(['simulator.html','simulator-review.html','letter.html'].map(async file=>[file,createHash('sha256').update(await fs.readFile(file==='letter.html'?letterFixture.filename:path.join(root,file))).digest('hex')])));
 const complete=()=>page.waitForFunction(()=>document.getElementById('status').textContent.includes('Complete.'),{},{timeout:60000});
 const record=(name)=>checks.push(name);
 // Native macOS WebKit uses Option+Tab to include hyperlinks when its default
@@ -34,7 +36,7 @@ async function resize(width,height){
   // listener. Let that queued transition settle before a new keyboard opening.
   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
 }
-async function open(file){await page.goto(pathToFileURL(path.join(root,file)).href);if(file!=='letter.html')await complete();}
+async function open(file){await page.goto(file==='letter.html'?letterFixture.url:pathToFileURL(path.join(root,file)).href);if(file!=='letter.html')await complete();}
 let axeVersion;
 async function audit(name){
   const result=await new AxeBuilder({page}).withTags(tags).analyze();

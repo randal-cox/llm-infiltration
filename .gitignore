@@ -6,6 +6,22 @@ tmp/
 __pycache__/
 _site/
 .review-private/
+.recheck-private/
 # The supplied published-paper copy is a local reference, not project software.
 # Link its DOI in public artifacts; redistribution is not granted by our MIT license.
 data/*.pdf
+
+# Local manuscript and editorial history never belong in public commits.
+letter.html
+letter.pdf
+manuscripts/letter.md
+manuscripts/history/
+manuscripts/workspace.json
+manuscripts/current.json
+manuscripts/materialized.json
+manuscripts/.editor.lock
+manuscripts/.editor.recovery-*.json
+manuscripts/*.tmp
+editor-workspace/
+dist/
+output/

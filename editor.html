@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Writing desk · Contamination Explorer</title><link rel="stylesheet" href="/vendor/draft-editor/src/editor/editor.css"><link rel="stylesheet" href="/vendor/draft-editor/equation-addon/equation.css"><link rel="stylesheet" href="/styles.css"></head>
+<body>
+<a class="skip" href="#letter-editor">Skip to writing</a>
+<header class="desk-header">
+  <h1>Writing desk</h1>
+  <div class="save-state"><span id="save-state" role="status">Opening…</span><span id="version-state"></span><span id="recovery-state" hidden>Browser recovery current</span></div>
+  <div class="actions" role="group" aria-label="Writing actions">
+    <button id="save" type="button" title="Save both writings as a new version (⌘S or Ctrl+S)" disabled>Save</button>
+    <button id="versions" type="button" title="Read or restore an earlier saved version" disabled>Versions</button>
+    <button id="export" type="button" title="Download Markdown or standalone HTML" disabled>Export</button>
+    <button id="print" type="button" title="Print the letter or save it as a PDF in your browser" disabled>Print / PDF</button>
+  </div>
+</header>
+<div id="message" class="message" role="status" hidden></div>
+<section id="recovery" class="notice" aria-label="Draft recovery" hidden><p id="recovery-text">An unsaved draft was found.</p><div class="notice-actions"><button id="recover-draft" type="button">Restore draft</button><button id="discard-draft" type="button">Discard draft</button></div></section>
+<section id="conflict" class="notice" aria-label="Save conflict" hidden><p>A newer version is saved. This window’s draft has been kept.</p><div class="notice-actions"><button id="keep-draft" type="button">Save this draft as a new version</button><button id="download-draft" type="button">Download draft</button><button id="load-saved" type="button">Load saved writings</button></div></section>
+<main class="desk" aria-label="Writing desk">
+  <section class="writing" aria-label="Writing">
+    <div class="writing-bar">
+      <div class="tabs" role="tablist" aria-label="Writings"><button id="letter-tab" type="button" role="tab" aria-selected="true" aria-controls="letter-panel" tabindex="0">Letter<span class="dirty-dot" aria-hidden="true"></span></button><button id="model-tab" type="button" role="tab" aria-selected="false" aria-controls="model-panel" tabindex="-1">Model &amp; assumptions<span class="dirty-dot" aria-hidden="true"></span></button></div>
+      <details class="writing-help"><summary title="Markdown, equations and citations">? Help</summary><div><p>Write paragraphs in Markdown. Use <code>$…$</code> for inline math and <code>$$…$$ {#eq:name}</code> for a numbered equation. Refer to it with <code>{ref eq:name}</code>.</p><p>Cite a bundled source with <code>{cite doi:10.…}</code>. Saving preserves unfinished writing; HTML exports become available when its equations and citations are valid.</p></div></details>
+    </div>
+    <section id="letter-panel" class="writing-panel" role="tabpanel" aria-labelledby="letter-tab"><label class="sr-only" for="letter-editor">Letter Markdown</label><div id="letter-editor-host" class="draft-host"></div></section>
+    <section id="model-panel" class="writing-panel" role="tabpanel" aria-labelledby="model-tab" hidden><label class="sr-only" for="model-editor">Model and assumptions Markdown</label><div id="model-editor-host" class="draft-host"></div></section>
+    <div class="writing-footer"><span id="word-count"></span><span>Markdown</span></div>
+  </section>
+  <section class="preview" aria-labelledby="preview-heading">
+    <div class="preview-bar"><h2 id="preview-heading">Preview</h2><button id="reload-preview" class="quiet" type="button" title="Reload the last saved preview" disabled>Reload preview</button><a id="open-explorer" class="preview-link" target="_blank" rel="noopener noreferrer" hidden>Open explorer</a><span id="preview-state" role="status">Opening…</span><span id="export-state" hidden></span></div>
+    <p id="preview-error" class="preview-error" role="status" hidden></p>
+    <iframe id="preview-frame" title="Letter preview" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
+  </section>
+</main>
+<dialog id="versions-dialog" aria-labelledby="versions-heading">
+  <div class="dialog-heading"><h2 id="versions-heading">Saved versions</h2><button type="button" class="quiet close-dialog" data-close="versions-dialog" title="Close saved versions">Close</button></div>
+  <p id="versions-error" class="error" role="status" hidden></p>
+  <div class="version-browser"><div><label for="version-list">Version</label><select id="version-list" size="9"></select></div><div class="version-reading"><label id="version-source-label" for="version-source">Letter in selected version</label><div class="comparison-controls"><label class="compare-mode"><input id="compare-version" type="checkbox" checked> Compare with current draft</label><label class="compare-mode" id="wrap-control"><input id="wrap-lines" type="checkbox" checked> Wrap lines</label></div><p id="diff-summary" class="hint"></p><pre id="version-diff" tabindex="0" aria-labelledby="version-source-label" aria-describedby="diff-summary"></pre><textarea id="version-source" readonly spellcheck="false" hidden></textarea></div></div>
+  <p id="restore-notice" class="hint" hidden>Save your current changes before restoring a version.</p>
+  <p class="hint">Restoring replaces both writings. Every saved version remains available.</p>
+  <div class="dialog-actions"><button id="restore-version" type="button" disabled>Restore selected version</button></div>
+</dialog>
+<dialog id="export-dialog" aria-labelledby="export-heading">
+  <div class="dialog-heading"><h2 id="export-heading">Export writings</h2><button type="button" class="quiet close-dialog" data-close="export-dialog" title="Close exports">Close</button></div>
+  <label for="export-kind">Format</label>
+  <select id="export-kind"><optgroup label="Publication"><option value="bundle">Publication bundle (.zip)</option><option value="letter">Letter (.html)</option><option value="pdf">Letter (.pdf)</option><option value="reviewer">Reviewer simulator (.html)</option></optgroup><optgroup label="Markdown"><option value="letter-md">Letter (.md)</option><option value="model-md">Model &amp; assumptions (.md)</option><option value="markdown">Both writings (.zip)</option></optgroup><optgroup label="Other"><option value="simulator">Full simulator (.html)</option></optgroup></select>
+  <p id="export-description" class="hint"></p><p id="export-error" class="error" role="status" hidden></p>
+  <div class="dialog-actions"><button id="download-export" type="button">Download</button></div>
+</dialog>
+<script id="editor-config" type="application/json">__EDITOR_CONFIG__</script>
+<script src="/vendor/draft-editor/src/editor/forms.js" defer></script>
+<script src="/vendor/draft-editor/src/blocks/citation.js" defer></script>
+<script src="/app.js" defer></script>
+</body>
+</html>

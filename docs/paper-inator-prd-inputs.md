@@ -1,0 +1,48 @@
+# Inputs for the later paper.inator PRD
+
+Recorded from Randal's December 3, 2026 discussion. This is a requirements notebook, not an implemented platform or a completed PRD. Return to the PRD after the contamination letter/explorer work is accepted, tentatively Sunday.
+
+## User-stated direction
+
+paper.inator builds on draft.inator, cite.inator and the portable writing-desk exercise. It supports scientific writing with equations, citations, figure/table management, version control, output and anonymization. Draft already demonstrates a writing experience Randal wants to retain rather than returning to conventional word processors.
+
+Collaborative annotation is central. Simultaneous editing is optional; Git-backed branches, commits, merges and review are sufficient to start. Manuscript comments, resolutions and changes need traceability and reversal. After journal review, the revised manuscript and response letter must expose the original, changes, comments, and the passages responding to each reviewer point.
+
+LLM criticism is explicitly scoped to selected material. Candidate checks include APA conformance, citation relevance and whether the cited source supports the specific claim. Metadata resolution is distinct from claim verification. Confidential reviewer material and author notes must not automatically enter such processing.
+
+## Disclosure ledger — central requirement
+
+Log application-mediated external processing and sharing, including LLMs and other external processors. Each event should identify:
+
+- recipient/processor and endpoint;
+- purpose and operation;
+- exact source revision, selected passage(s), sources and payload or a private retained snapshot/hash;
+- author approval and timestamp;
+- output linked back to the event;
+- relevant processor/retention settings when known.
+
+Permissions must be operation- and payload-specific. An approved excerpt does not authorize a whole manuscript or unrelated history. Distinguish actual executed shares, proposed shares, local operations, and manually declared out-of-platform shares. Keep the ledger itself appropriately private. Platform logs can account for operations it mediates, not prove every action taken elsewhere on the computer.
+
+The application should be straightforward for LLM agents to navigate through scoped tools. An agent can select only granted passages and leave proposals as comments or tracked suggestions. Record its actual reads, external payloads and writes. Human acceptance, rejection and revision are distinct events linked to the exact proposal, document revision and named human author; several human authors may act on a manuscript. Acceptance records a decision about text, not proof that every factual claim has been independently verified.
+
+A publication may include a curated interactive history. Export permissions and redaction must cover confidential passages, prior revisions, reviewer identities, processor payloads and comments. Publishing a manuscript never implicitly publishes its workspace or complete ledger. Evaluate useful transparency alongside the risk of treating keystroke surveillance as a condition of credible authorship.
+
+The present development/writing split is a concrete acceptance scenario. One article workspace may have tabs for the original manuscript, ideas, reviewer comments, revisions and confidential communications from a journal editor. Access may be granted to only a few named humans for this article; neither general collaborator status nor LLM access to another tab grants access to that material. Support tab-level defaults and block-level confidentiality tags, with separate human-reader and external-processing permissions. Derived excerpts, quoted comment anchors, diffs, search indexes, previews, exports, caches and histories must preserve the relevant restrictions. The eventual PRD must resolve mixed-permission requests, inherited restrictions, revocation, and what an agent may discover about the existence of a restricted block.
+
+## Structured blocks and anonymity variants — requested next editor expansion
+
+Keep ordinary writing uncluttered. A **Blocks** popup, patterned after the Equation dialog, should insert or edit structured titles, authors, affiliations, disclosures (including selected LLM-history records) and other boilerplate. Document templates assemble those blocks into letters or articles, including an APA-style layout. Standards conformance will need specific acceptance criteria; a template alone cannot certify compliance.
+
+Anonymization needs paired prose variants in addition to metadata removal. For example, an identified passage may say “Our recent study…” while the reviewer passage names the cited study neutrally. The author suggested a two-variant Markdown notation; its syntax and nesting rules remain undecided. Use structured editor assistance so authors do not have to hand-maintain delimiter-heavy source. A future LLM scan can suggest missing anonymity blocks only within explicitly shared text; author review controls the replacements. Keep work-recognition citation cues in editable source, while compiling reader citations from bibliographic metadata.
+
+## Candidate design principles to assess in the PRD
+
+Anchor annotations to a document revision and passage, retaining quoted context and change history. When edits make an anchor ambiguous, expose that state rather than silently moving a comment. Reviewer-response entries should connect reviewer point, original passage, revision/diff and author explanation.
+
+Keep storage/version adapters separate from editing UI and diff calculation. The present file-backed editor is a bounded local prototype; Git is the proposed long-term backend, not a capability claimed by that prototype. Treat restoration as a new revision, preserving the version being restored over.
+
+Keep human interpretation, model criticism, identifier validation and source-backed claim verification distinct in both records and UI. The eventual PRD should define user roles/access, private/public branches, annotation export rules, disclosure controls, and evidence required for publication claims.
+
+## Observations to carry forward from the current exercise
+
+Use actual runtime findings and tests, including recovery, stale preview/export states, conflicts, equation readability, citation panels, anonymized outputs, print/PDF fidelity and version diffs. Separate reusable Draft improvements from product-owned scientific/model judgments. Record implemented, tested, proposed and deferred work separately.

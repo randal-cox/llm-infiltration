@@ -17,7 +17,11 @@
     "test:equations": "node test/equation-layout.mjs",
     "test:touch": "node test/touch.mjs",
     "test:matrix": "node tools/browser-matrix.mjs",
-    "check:core": "npm run build:check && npm test && npm run test:coverage && python3 tools/reference.py --check"
+    "check:core": "npm run build:check && npm test && npm run test:coverage && python3 tools/reference.py --check",
+    "build:public": "node tools/build.mjs --public",
+    "editor": "node editor/server.mjs --workspace manuscripts",
+    "editor:package": "node tools/package-editor.mjs",
+    "test:editor": "node test/editor-browser.mjs"
   },
   "engines": {
     "node": ">=22"

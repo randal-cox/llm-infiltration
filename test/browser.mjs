@@ -1,3 +1,4 @@
+import {prepareLetterFixture} from './fixture-pages.mjs';
 import {chromium,firefox,webkit} from 'playwright';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -9,6 +10,7 @@ const engine=process.env.BROWSER_ENGINE||'chromium';
 if(!['chromium','firefox','webkit'].includes(engine))throw new Error('Unknown browser engine');
 const root=path.resolve(import.meta.dirname,'..'), out=path.join(root,'test-results','browser',engine);
 await fs.mkdir(out,{recursive:true});
+const letterFixture=await prepareLetterFixture(out);
 const browser=await ({chromium,firefox,webkit})[engine].launch({headless:true,...(engine==='chromium'&&process.env.BROWSER_EXECUTABLE?{executablePath:process.env.BROWSER_EXECUTABLE}:{})});
 const errors=[], remote=[], context=await browser.newContext({viewport:{width:1360,height:1000},acceptDownloads:true});
 const page=await context.newPage();
@@ -170,7 +172,7 @@ try{
     }
     await page.screenshot({path:path.join(out,`simulator-${width}.png`),fullPage:true});
   }
-  await page.goto(pathToFileURL(path.join(root,'letter.html')).href);
+  await page.goto(letterFixture.url);
   assert.ok(await page.locator('math').count()>10);assert.ok(await page.locator('.citation-cite').count()>5);
   assert.equal(await page.locator('a[href="simulator.html"]').count(),2);
   await page.screenshot({path:path.join(out,'letter.png'),fullPage:true});

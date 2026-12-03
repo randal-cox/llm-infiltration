@@ -51,3 +51,5 @@ header{display:flex;gap:18px;align-items:flex-start;justify-content:space-betwee
 .di-equation>.di-eq-number{grid-column:3;grid-row:1;justify-self:end;margin:0;white-space:nowrap}
 .citation-endnotes{overflow-wrap:anywhere}
 .di-equation>.katex:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+/* Critical print rules also apply before the optional inspector stylesheet loads. */
+@media print{:root{background:white}[data-citation-part~="note-actions"],[data-citation-part~="access-help"],[data-citation-part~="access-settings"],[data-citation-part~="panel"]{display:none!important}}

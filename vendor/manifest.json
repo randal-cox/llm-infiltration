@@ -27,6 +27,22 @@
     "vendor/dygraph.min.js": "79022073ab2d4276b204339c19131a686c7176c075c68317a46d6073225a6510",
     "vendor/dygraphs-LICENSE.txt": "7a05d71a79ec23b337a133533f9ff6b8a2b0da6f7b54100ab70f013e3b2169ed",
     "vendor/katex/LICENSE": "766ccc1f306c885aa45542a9846bbd0a505b27a0374f146778171c2254ce18e3",
-    "vendor/katex/katex.mjs": "3de582c88577c17a667658525d0387138a02467d822fda25cc00e5886ca496ef"
+    "vendor/katex/katex.mjs": "3de582c88577c17a667658525d0387138a02467d822fda25cc00e5886ca496ef",
+    "vendor/draft-editor/LICENSE": "c6d12a2ea45072df189fde1d1af3abd79294ba5dcf39018ad9b088d05e790001",
+    "vendor/draft-editor/src/editor/editor.js": "dcc18b021bb5b1ff47069376fd6eba45b0fd931f7f9dab63a548fa4673629098",
+    "vendor/draft-editor/src/editor/editor.css": "5d55f487ef996bb3da8c68eba75ce38af9893dfee38d0b880f1969b23cde1ce5",
+    "vendor/draft-editor/src/editor/forms.js": "cd831db7ddbfd113cb42098dc425dd0cd0282fb2fa70f0cee6dbecb1ebdedcc1",
+    "vendor/draft-editor/src/editor/frontmatter.js": "9d03eade365241fa18461061894ab73ff0af164156c18207135db0ce12a1afbd",
+    "vendor/draft-editor/src/editor/details.js": "b07f091a5ec6faef8ff42180874f99c18358bb99425c243833858ed5aa97f3bf",
+    "vendor/draft-editor/src/editor/yaml.js": "e34051476f0f0291ecc104cf313773a0efc047027cf55c7b8c140f2f60cb71a6",
+    "vendor/draft-editor/src/editor/picker.js": "c4a8d282e7ca3417bf3289694528757b6c9973ea9eb414235f0a20005573fe7e",
+    "vendor/draft-editor/src/editor/importer.js": "2416491ebcb0cc2014818f813ba7359018675b2542f6c5dc9ecce335f0793b45",
+    "vendor/draft-editor/src/blocks/citation.js": "4a280a4f3d967af6a9804de5888fa318c42c8a3e9e7162ed44fc03d93e603e39",
+    "vendor/draft-editor/src/blocks/figure.js": "20fbfd3a979fe86e372c6abff7837a4a4ab4056309ab2f41b2be25157b45fb76",
+    "vendor/draft-editor/equation-addon/src/editor/equation.js": "1d7f699e2d1f2faba1666e019bdf7e4460047f5dc4c45a5e3751a50da8fe1925",
+    "vendor/draft-editor/equation-addon/src/editor/crossref.js": "173864c727dbd2e5c50307bd749d25d97be3a2062e92a03bbe8dad1a5124e314",
+    "vendor/draft-editor/equation-addon/src/math/math.js": "5035185f64b7f3d195f1c1dca7b23b6f31d4c05e659472c4799b1e55d1c6fd0f",
+    "vendor/draft-editor/equation-addon/src/editor/editor.css": "2ef89953d45e1e7339ae2a7937177d6d1af49d5eee6de2b55df88aaf5a8a088e",
+    "vendor/draft-editor/equation-addon/equation.css": "aff70a1c8198ef926d0101f83da967589e5b213b4063989491ffcf5636275409"
   }
 }

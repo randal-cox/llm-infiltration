@@ -1,3 +1,4 @@
+import {fixtureArtifacts} from './fixture-pages.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -13,7 +14,7 @@ test('vendored dependency bytes match the reviewed provenance manifest',async()=
 });
 test('both standalone distributions retain permission notices and simulator does not point to letter',async()=>{
   for(const name of ['simulator.html','letter.html','simulator-review.html']){
-    const html=await fs.readFile(new URL(name,root),'utf8');
+    const html=name==='letter.html'?(await fixtureArtifacts()).letterHTML:await fs.readFile(new URL(name,root),'utf8');
     assert.ok(html.includes('Permission is hereby granted'),'Missing MIT permission notice');
     assert.ok(html.includes('2026 draft.inator contributors'),'Missing draft attribution');
     assert.ok(html.includes('Khan Academy'),'Missing formula-renderer notice');

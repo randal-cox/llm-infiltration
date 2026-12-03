@@ -4,7 +4,7 @@ The README is the short reader entry point. This page holds setup, architecture,
 
 ## Use or rebuild
 
-Open `simulator.html` in a current browser. It is self-contained; moving that one file to an empty folder does not remove formulas, references, or simulation code. `letter.html` contains the working letter and its scholarly apparatus. `simulator-review.html` is the programmatically derived reviewer copy.
+Open `simulator.html` in a current browser. It is self-contained; moving that one file to an empty folder does not remove formulas, references, or simulation code. `simulator-review.html` is the programmatically derived reviewer copy. The local-only letter is built from ignored `manuscripts/letter.md`; it is not deployed. See [editor.md](editor.md) for the writing desk, portable handoff and manuscript boundary.
 
 For a full source rebuild, use Node 22+ and Python 3.10+:
 
@@ -22,7 +22,10 @@ The browser install downloads the test browsers. The build, numerical tests, ref
 | `src/model.mjs` | Pure model, Fisher test, and seeded sampling functions; imported by numerical tests |
 | `src/worker.js` | Simulation sweep, combined with the model inside the standalone file |
 | `src/ui.js`, `src/styles.css`, `src/chart-ranges.mjs` | Controls, shared chart fitting, zoom, inspection and export behavior |
-| `src/*.template.html`, `tools/build.mjs`, vendored authoring libraries | `simulator.html`, `simulator-review.html`, `letter.html`, `data/citations.json` |
+| Public model Markdown, generic letter seed, templates, `npm run build:public` | `simulator.html`, `simulator-review.html`, `data/citations.json`; never reads the local letter |
+| Saved local Markdown, `npm run build` | Both simulator variants plus local `letter.html` |
+| `npm run editor` | Local writing desk; Node only, no npm runtime installation |
+| `npm run editor:package` | Portable ZIP with generic starters; current documents require explicit `--include-current` |
 | `data/doi-checks.json` | Retained raw Crossref metadata used by the citation build |
 | `tools/reference.py` | `test/reference.json`, an independent exact small-sample reference; `--check` validates without rewriting |
 | `npm test` | Numerical/invariant and packaging checks |
@@ -44,7 +47,7 @@ The supplied `data/LLM Paper.pdf` is ignored and is not required to build or tes
 
 `npm run build` generates both simulator variants in the same pass. The reviewer variant uses the same template, model, worker, controls, plotting code, formulas and settings. It omits the marked self-citation context and removes the Cox–Sagarin record from its embedded citation cache. Direct names, author ORCIDs, repository username and the motivating-paper DOI are forbidden by build and packaging checks. The author's project copyright name is withheld in the reviewer copy at the author's request; the permission and warranty text remains. All third-party copyright notices remain unchanged.
 
-This is direct-identifier removal, not a guarantee against identification by context, public code matching, or recognizable upstream library names. Supply the detached reviewer HTML to the journal rather than an identifying GitHub URL. The public Pages workflow packages only the two public pages, not the reviewer copy. Browser tests compare the reviewer’s exported numerical results against the public simulator.
+This is direct-identifier removal, not a guarantee against identification by context, public code matching, or recognizable upstream library names. Supply the detached reviewer HTML to the journal rather than an identifying GitHub URL. The public Pages workflow packages only the simulator (also as the index), not the local letter or reviewer copy. Browser tests compare the reviewer’s exported numerical results against the public simulator.
 
 All four charts use `src/chart-ranges.mjs` to fit actual curves and uncertainty bounds with modest padding. Relevant zero lines remain visible in linear charts. Probability tick labels stay inside [0,1]; padded drawing space is not an assertion of negative or greater-than-one probability. Logarithmic p-value display clamps only drawing values below 10⁻¹²; exported calculations retain their original precision. Each y-axis label carries a quiet reset button that refits that chart’s vertical range. Dragging zooms, double-click resets, and keyboard +/−/0 gives an alternative. Fit all charts restores fitted vertical bounds and the full infiltration range.
 
