@@ -20,12 +20,14 @@ try{
   await context.setOffline(true);
   await page.goto(fileURL);await complete();
   assert.equal(await page.locator('#alpha').inputValue(),'0.05');
-  const globals=page.getByRole('group',{name:'Global controls',exact:true});
-  assert.equal(await globals.locator('select').count(),1);assert.equal(await globals.getByRole('button').count(),2);
+  const globals=page.getByRole('group',{name:'Parameter controls',exact:true});
+  assert.equal(await globals.locator('select').count(),1);assert.equal(await globals.getByRole('button').count(),0);
   const differenceY=(await page.locator('#difference-chart .dygraph-axis-label-y').allTextContents()).map(parseFloat).filter(Number.isFinite);
-  assert.ok(Math.max(...differenceY)<=50&&Math.min(...differenceY)>=-5,'Initial difference bounds should fit the 0–43 pp signal');
+  assert.ok(Math.max(...differenceY)<=50&&Math.min(...differenceY)>=-50,'Initial difference bounds should fit the −43 to43 pp signal');
   const yTicks=async()=> (await page.locator('#negative-chart .dygraph-axis-label-y').allTextContents()).map(parseFloat).filter(Number.isFinite);
-  assert.ok(Math.max(...await yTicks())<20,'Rare-event panel should fit its results by default');
+  assert.equal(await page.locator('#scenario').inputValue(),'reversed');
+  await page.locator('#scenario').selectOption('neutral');await complete();
+  assert.ok(Math.max(...await yTicks())<20,'Rare-event panel should fit its actual results');
   assert.equal(await page.locator('[data-fit-axis]').count(),4);
   await page.getByRole('button',{name:'Fit negative result probability y-axis',exact:true}).click();
   assert.ok(Math.max(...await yTicks())<20);
@@ -58,11 +60,15 @@ try{
   assert.equal(await page.locator('a[href*="letter.html"]').count(),0);
   assert.match(await page.locator('#selection-table').innerText(),/152\.5/);
   assert.equal(await page.locator('#b0').getAttribute('aria-valuetext'),'60.0%');
-  assert.equal(await page.locator('header .export-tools button[title]').count(),4);
+  assert.equal(await page.locator('#b0').evaluate(el=>getComputedStyle(el).appearance),'none');
+  assert.equal(await page.locator('#b0').evaluate(el=>el.style.getPropertyValue('--range-fill')),'60%');
+  assert.equal(await page.locator('#plots .export-tools button[title]').count(),4);
+  const smallText=await page.evaluate(()=>Array.from(document.querySelectorAll('body *')).filter(el=>el.getClientRects().length&&Array.from(el.childNodes).some(n=>n.nodeType===3&&n.textContent.trim())&&parseFloat(getComputedStyle(el).fontSize)<14.66).map(el=>({tag:el.tagName,text:el.textContent.slice(0,50),size:getComputedStyle(el).fontSize})));
+  assert.deepEqual(smallText,[],'Visible text must be at least 11pt');
   const before=await page.locator('#selection-table').innerText();
   await slider('f',.5);assert.notEqual(await page.locator('#selection-table').innerText(),before);
   assert.match(await page.locator('#selection-table').innerText(),/116\.2/);
-  await page.locator('#scenario').selectOption('reversed');await complete();
+  await page.locator('#scenario').selectOption('reversed');await complete();await slider('f',.5);
   assert.match(await page.locator('#selection-table').innerText(),/0\.0 pp/);
   await slider('de',1);await slider('f',1);await complete();
   assert.match(await page.locator('#selection-table').innerText(),/100\.0%/);
@@ -71,13 +77,15 @@ try{
   // Actual keyboard operation, including slider focus/value change.
   await page.locator('#f').focus();await page.keyboard.press('Home');assert.equal(await page.locator('#f').inputValue(),'0');
   await page.keyboard.press('ArrowRight');assert.equal(await page.locator('#f').inputValue(),'0.02');
-  await page.locator('#reset').click();await complete();
+  await page.locator('#scenario').selectOption('reversed');await complete();
+  await slider('de',.7);await complete();assert.equal(await page.locator('#scenario').inputValue(),'custom');
+  await page.locator('#scenario').selectOption('reversed');await complete();assert.equal(await page.locator('#de').inputValue(),'0.8');
   // Section resets restore only their own controls; keyboard activates quiet icons.
   await slider('b0',.8);await slider('e0',.2);await complete();
   await page.getByRole('button',{name:'Reset human response rates',exact:true}).focus();await page.keyboard.press('Enter');await complete();
   assert.equal(await page.locator('#b0').inputValue(),'0.6');assert.equal(await page.locator('#e0').inputValue(),'0.2');
   await page.getByRole('button',{name:'Reset exogenous response rates',exact:true}).click();await complete();
-  assert.equal(await page.locator('#e0').inputValue(),'0.5');
+  assert.equal(await page.locator('#e0').inputValue(),'0.17');
   await slider('de',.4);await slider('db',.2);await page.getByRole('button',{name:'Reset screening',exact:true}).click();await complete();
   assert.equal(await page.locator('#de').inputValue(),'0.8');assert.equal(await page.locator('#db').inputValue(),'0.95');
   await slider('N',100);await slider('share',.3);await page.getByRole('button',{name:'Reset incoming sample',exact:true}).click();await complete();
@@ -94,6 +102,7 @@ try{
   assert.equal(await page.evaluate(()=>document.activeElement===document.querySelector('#model>summary')),true);
   assert.equal(await page.locator('aside a[href="#model"]').count(),0);
   // A source panel must work even when opening a detached HTML file offline.
+  await page.locator('.preset-note>summary').click();
   const cite=page.locator('.citation-cite').first();await cite.click();
   await page.waitForFunction(()=>document.querySelector('citation-inspector').hasAttribute('open'));
   await page.keyboard.press('Escape');
@@ -108,6 +117,8 @@ try{
   const results=JSON.parse(await fs.readFile(dataPath,'utf8'));assert.equal(results.points.length,51);assert.equal(results.settings.seed,1992);
   assert.equal(await page.locator('#download-html').count(),0);
   assert.equal(await page.locator('#chart-data-table tbody tr').count(),102);
+  for(const heading of await page.locator('thead th').all()){assert.ok((await heading.getAttribute('title')).length>30);assert.equal(await heading.getAttribute('tabindex'),'0');}
+  assert.equal(await page.locator('.threshold-note').count(),0);
   await page.locator('#difference-chart').focus();await page.keyboard.press('+');
   for(const format of ['svg','png']){
     const [figure]=await Promise.all([page.waitForEvent('download'),page.locator('#download-'+format).click()]);
@@ -142,6 +153,8 @@ try{
   for(const width of [390,768,1280,2560]){
     await page.setViewportSize({width,height:1000});await page.waitForTimeout(100);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`Page overflow at ${width}px`);
+    const disclosureEdges=await page.locator('#chart-data,#model,#sources,#software-credits').evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect();return [r.x,r.right];}));
+    for(const edges of disclosureEdges)assert.deepEqual(edges,disclosureEdges[0],'All disclosures should align');
     for(const body of await page.locator('details[open]>.disclosure').all()){
       assert.ok(await body.evaluate(el=>Math.abs(el.getBoundingClientRect().width-el.parentElement.clientWidth)<2),'Disclosure text must fill its visible container');
     }
@@ -168,6 +181,7 @@ try{
   server=http.createServer(async(req,res)=>{try{const name=new URL(req.url,'http://127.0.0.1').pathname;const body=await fs.readFile(path.join(root,name==='/'?'simulator.html':name.slice(1)));res.setHeader('Content-Type','text/html');res.end(body);}catch{res.statusCode=404;res.end('Not found');}});
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   await page.goto(`http://127.0.0.1:${server.address().port}/simulator.html`);await complete();
+  await page.locator('.preset-note>summary').click();
   await page.locator('.citation-cite').first().click();await page.waitForFunction(()=>document.querySelector('citation-inspector').hasAttribute('open'));
   assert.deepEqual(errors,[],'Browser runtime errors occurred.');
   console.log('Browser checks passed: offline/hosted files, four plots, fitted axes and axis reset buttons, drag/double-click/keyboard zoom, isolated resets, citations/math, exports/replay, generated anonymous parity, 390/768/1280/2560px.');

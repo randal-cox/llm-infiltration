@@ -44,7 +44,9 @@ function renderMath(source){
   });
 }
 const styles=await read('src/styles.css');
-const citeCSS=await read('vendor/cite/citation-inspector.css');
+// Accessible text-size adapter; upstream source bytes and notices stay intact.
+const minimumTextSize=css=>css.replace(/font-size:\s*([.\d]+(?:px|rem|em|pt))/g,'font-size:max(11pt,$1)').replace(/font:\s*([^;{}]+)/g,(declaration)=>declaration.replace(/(?<![\w.])([.\d]+(?:px|rem|em|pt))(?=[/\s])/,'max(11pt,$1)'));
+const citeCSS=minimumTextSize(await read('vendor/cite/citation-inspector.css'));
 let inspector=await read('vendor/cite/citation-inspector.mjs');
 inspector=inspector.replace('new URL("./citation-inspector.css", import.meta.url)',`new URL(${JSON.stringify('data:text/css;base64,'+Buffer.from(citeCSS).toString('base64'))})`);
 // Minimal detached-file adapter: omit a non-HTTP origin when there are no site
@@ -68,19 +70,21 @@ for(const page of ['simulator','letter','simulator-review']){
   const compiled=compileHTML(html,pageCache,{citationStyle:'apa',namespace:page,endnotesHeading:'References',includeDiagnostics:true});
   if(compiled.diagnostics?.length)throw new Error(JSON.stringify(compiled.diagnostics));
   html=compiled.html;
-  const licenseLabels={'LICENSE':'Explorer — MIT','vendor/dygraphs-LICENSE.txt':'Dygraphs — charts','vendor/draft/LICENSE':'draft.inator — equations','vendor/katex/LICENSE':'KaTeX — formula rendering','vendor/cite/LICENSE':'cite.inator — citations','vendor/cite/THIRD_PARTY_LICENSES.txt':'Citation dependencies — additional notices'};
+  const licenseLabels={'LICENSE':'Contamination Explorer — MIT','vendor/dygraphs-LICENSE.txt':'Dygraphs — charts','vendor/draft/LICENSE':'draft.inator — equations','vendor/katex/LICENSE':'KaTeX — formula rendering','vendor/cite/LICENSE':'cite.inator — citations','vendor/cite/THIRD_PARTY_LICENSES.txt':'Citation dependencies — additional notices'};
   const licenses=licenseParts.map(({name,text})=>`<details class="license-component"><summary>${escape(licenseLabels[name])}</summary><pre>${escape(anonymous&&name==='LICENSE'?text.replace('Copyright (c) 2026 Randal Cox','Copyright (c) 2026 The authors (identities withheld for peer review)'):text)}</pre></details>`).join('\n');
 
   const pageInspector=inspector+`\ninitializeCitationInspector(document.getElementById('scholarly'),{cache:${jsonSafe(pageCache)},activation:'both'});`;
   const substitutions={
     '/*__STYLES__*/':styles,
-    '/*__DYGRAPH_CSS__*/':await read('vendor/dygraph.min.css'),
+    '/*__DYGRAPH_CSS__*/':minimumTextSize(await read('vendor/dygraph.min.css')),
     '/*__DYGRAPH_JS__*/':scriptSafe(await read('vendor/dygraph.min.js')),
     '/*__MODEL__*/':scriptSafe(model+'\n'+(await read('src/chart-ranges.mjs')).replace(/^export /gm,'')),
     '/*__WORKER__*/':scriptSafe(worker),
     '/*__UI__*/':scriptSafe((await read('src/figure-export.js'))+'\n'+await read('src/ui.js')),
     '/*__INSPECTOR__*/':scriptSafe(pageInspector),
     '__REVIEW_MODE__':anonymous?'anonymous':'public',
+    '__APP_ICON__':await read('src/icon.svg'),
+    '__FAVICON__':'data:image/svg+xml;base64,'+Buffer.from(await read('src/icon.svg')).toString('base64'),
     '__SAVED_SETTINGS__':'{}',
     '__LICENSES__':licenses
   };

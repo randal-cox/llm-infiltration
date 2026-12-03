@@ -58,8 +58,16 @@ Guidance consulted: [GitHub citation-file documentation](https://docs.github.com
 
 ## Figure exports and accessibility
 
-The top share/download box offers Link (URL-fragment settings), Data (JSON), PNG, and SVG. Standalone HTML saving was removed at the author’s request. Settings fragments do not reach an HTTP server. Local file links require the same path and are unsuitable for sharing between computers.
+The chart-area share/download box offers Link (URL-fragment settings), Data (JSON), PNG, and SVG. Standalone HTML saving was removed at the author’s request. Settings fragments do not reach an HTTP server. Local file links require the same path and are unsuitable for sharing between computers.
 
 `src/figure-export.js` builds a vector figure from the same chart data and public Dygraphs axis ranges. PNG rasterizes those SVG bytes at 2880×2200. Both formats show the four current zoom windows, line styles, intervals, thresholds, settings, assumptions and Buss provenance. SVG includes title/description and metadata. No Commons code or runtime is imported. The recipe follows the Commons performance-timing explorer harvest: preserve displayed view and semantics, export normalized product data, and reopen actual files; its code is independently implemented here. Browser tests reopen/decode both downloaded formats.
 
 The Chart data disclosure supplies all 51 levels and both analyses, including ribbon endpoints and untestable proportions. Native sliders announce percentage values, chart groups have accessible names and keyboard zoom, and buttons have visible labels or explicit accessible names plus explanatory hovers. This is bounded browser/manual evidence, not a WCAG certification or a screen-reader audit.
+
+## Preview interface refinements
+
+All interface text has an 11pt CSS floor, including chart labels, MathML indices and citation panels. Build-time CSS adapters apply the same floor to bundled citation/Dygraphs styles while preserving reviewed vendor source bytes. Range tracks/thumbs are explicitly blue, and their fill follows the current value. Lower disclosures align with Chart data; the final controls section has no trailing divider.
+
+The Scenario menu lives above the sliders. Reversed human rates is the startup example. Selecting any example restores its complete parameters; any departure from those parameters is labeled Custom. There is no redundant global Reset. Each section retains its own quiet reset. Preset help carries the Buss citation and equal-allocation assumption. Chart actions live above the charts. A single global legend replaces repeated idle panel legends, while hover values remain available. Both numerical tables explain every column through focusable headings with native hovers and accessible descriptions.
+
+The page header carries a compact run-status badge and an embedded SVG icon/favicon. Chart interaction instructions live in the ? Help disclosure beside the single chart legend; its hover title exposes the same instructions. The icon is product-owned vector artwork in src/icon.svg; it adds no runtime dependency.

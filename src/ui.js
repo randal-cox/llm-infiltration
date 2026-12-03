@@ -21,12 +21,19 @@
     a.href=url; a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
   };
   function setExportReady(ready){for(const id of ['download-data','download-png','download-svg'])$(id).disabled=!ready;}
+  function styleRange(input){if(input.type==="range")input.style.setProperty("--range-fill",String(100*(Number(input.value)-Number(input.min))/(Number(input.max)-Number(input.min)))+"%");}
   function syncControls(){
-    for(const key of keys){ const input=$(key); input.value=params[key]; if(input.type==='range')input.setAttribute('aria-valuetext',key==='N'?String(params.N):fraction(params[key])); input.removeAttribute('aria-invalid');if($(`${key}-value`)) $(`${key}-value`).textContent=key==='N'?String(params.N):fraction(params[key]); }
+    for(const key of keys){ const input=$(key); input.value=params[key]; styleRange(input); if(input.type==='range')input.setAttribute('aria-valuetext',key==='N'?String(params.N):fraction(params[key])); input.removeAttribute('aria-invalid');if($(`${key}-value`)) $(`${key}-value`).textContent=key==='N'?String(params.N):fraction(params[key]); }
     setScenarioLabel();
   }
   function setScenarioLabel(){
-    $('scenario').value=params.e0===.5&&params.e1===.5?'neutral':params.e0===.02&&params.e1===.02?'floor':params.e0===params.b1&&params.e1===params.b0?'reversed':params.e0===params.b0&&params.e1===params.b1?'faithful':'custom';
+    const unchanged=keys.filter(k=>!['e0','e1'].includes(k)).every(k=>params[k]===DEFAULTS[k]);
+    $('scenario').value=!unchanged?'custom':params.e0===.5&&params.e1===.5?'neutral':params.e0===.02&&params.e1===.02?'floor':params.e0===params.b1&&params.e1===params.b0?'reversed':params.e0===params.b0&&params.e1===params.b1?'faithful':'custom';
+    presetHelp();
+  }
+  function presetHelp(){
+    const descriptions={neutral:'Exogenous records choose the response 50% of the time in both groups.',floor:'Exogenous records choose the response 2% of the time in both groups.',reversed:'Exogenous response rates are the human rates with the group labels exchanged.',faithful:'Exogenous response rates match the human rates in each group.',custom:'Settings differ from the supplied examples. Selecting an example restores its complete settings.'};
+    const description=descriptions[$('scenario').value];$('preset-description').textContent=description;$('preset-help-toggle').title=description+' Open for source and default assumptions.';
   }
   function saveHash(){
     try { validate(params);history.replaceState(null,'',`#settings=${encodeURIComponent(JSON.stringify(params))}`); } catch { /* Invalid edits and restricted file viewers do not replace a valid settings link. */ }
@@ -41,7 +48,7 @@
     const thresholds=type==='pvalue'?[.05,.01,.001]:type==='difference'?[0]:[.8];
     for(const y of thresholds) {
       const py=g.toDomYCoord(y);if(py<area.y||py>area.y+area.h)continue;ctx.save();ctx.strokeStyle='#8998a4';ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(area.x,py);ctx.lineTo(area.x+area.w,py);ctx.stroke();ctx.restore();
-      ctx.fillStyle='#566775';ctx.font='10px system-ui';ctx.fillText(type==='difference'?'0':type==='pvalue'?String(y):'80%',area.x+area.w-32,py-4);
+      ctx.fillStyle='#566775';ctx.font='15px system-ui';ctx.fillText(type==='difference'?'0':type==='pvalue'?String(y):'80%',area.x+area.w-42,py-4);
     }
     const x=g.toDomXCoord(params.f*100);ctx.save();ctx.strokeStyle='#6a7781';ctx.setLineDash([2,3]);ctx.beginPath();ctx.moveTo(x,area.y);ctx.lineTo(x,area.y+area.h);ctx.stroke();ctx.restore();
     ctx.restore();
@@ -50,14 +57,14 @@
     return plotRange(type,data.map(row=>row.slice(1)));
   }
   function legend(data){
-    if(data.x===undefined) return '<span style="color:#1766a3">No screening</span> · <span style="color:#913f71">Screening</span>';
+    if(data.x===undefined) return '';
     return `<b>${Number(data.x).toFixed(0)}% infiltration</b> `+data.series.filter(s=>s.y!==null&&s.y!==undefined).map(s=>`<span style="color:${s.color}">${allText(s.label)}: ${allText(s.yHTML)}</span>`).join(' ');
   }
   function createGraph(type,custom=false){
     const formatter=type==='difference'?v=>`${Number(v).toFixed(1)} pp`:type==='pvalue'?pFormat:v=>`${(v*100).toFixed(1)}%`;
     const label=type==='difference'?'Men − women (pp)':type==='pvalue'?'Two-sided p-value':'Probability';
     const fitName={difference:'group difference',pvalue:'p-value',positive:'positive result probability',negative:'negative result probability'}[type];
-    const options={labels:['Infiltration','No screening','Screening'],xlabel:'Incoming records that are exogenous (%)',ylabel:`${label} <button type="button" class="axis-reset" data-fit-axis="${type}" aria-label="Fit ${fitName} y-axis" title="Fit this chart’s vertical range to all results; preserve horizontal zoom">↺</button>`,yLabelWidth:38,colors:['#1766a3','#913f71'],series:{Screening:{strokePattern:[7,4]}},strokeWidth:2,highlightCircleSize:3,drawPoints:false,includeZero:type!=='pvalue',rightGap:12,dateWindow:[0,100],valueRange:plotRange(type),logscale:type==='pvalue',customBars:custom,fillAlpha:.10,legend:'always',labelsDiv:$(`${type}-legend`),legendFormatter:legend,axes:{x:{valueFormatter:v=>`${v}%`,axisLabelFormatter:v=>`${v}%`},y:{valueFormatter:formatter,axisLabelFormatter:type==='pvalue'?pAxisLabel:formatter,axisLabelWidth:type==='pvalue'?48:58,...(type!=='pvalue'?{ticker:(min,max)=>boundedTicks(min,max,type)}:{})}},underlayCallback:underlay(type),gridLineColor:'#e8edf1',axisLineColor:'#b6c2cc',xRangePad:0,connectSeparatedPoints:false};
+    const options={labels:['Infiltration','No screening','Screening'],xlabel:'Incoming exogenous records (%)',ylabel:`${label} <button type="button" class="axis-reset" data-fit-axis="${type}" aria-label="Fit ${fitName} y-axis" title="Fit this chart’s vertical range to all results; preserve horizontal zoom">↺</button>`,yLabelWidth:38,colors:['#1766a3','#913f71'],series:{Screening:{strokePattern:[7,4]}},strokeWidth:2,highlightCircleSize:3,drawPoints:false,includeZero:type!=='pvalue',rightGap:12,dateWindow:[0,100],valueRange:plotRange(type),logscale:type==='pvalue',customBars:custom,fillAlpha:.10,legend:'onmouseover',labelsDiv:$(`${type}-legend`),legendFormatter:legend,axes:{x:{valueFormatter:v=>`${v}%`,axisLabelFormatter:v=>`${v}%`},y:{valueFormatter:formatter,axisLabelFormatter:type==='pvalue'?pAxisLabel:formatter,axisLabelWidth:type==='pvalue'?68:72,...(type!=='pvalue'?{ticker:(min,max)=>boundedTicks(min,max,type)}:{})}},underlayCallback:underlay(type),gridLineColor:'#e8edf1',axisLineColor:'#b6c2cc',xRangePad:0,connectSeparatedPoints:false};
     graphs[type]=new Dygraph($(`${type}-chart`),custom?[[0,[null,null,null],[null,null,null]],[100,[null,null,null],[null,null,null]]]:[[0,null,null],[100,null,null]],options);
     const chart=$(`${type}-chart`);chart.tabIndex=0;chart.setAttribute('aria-describedby','zoom-help');
     chart.addEventListener('keydown',event=>{
@@ -91,7 +98,22 @@
   function renderChartTable(){
     const interval=(a,format)=>a.map(format).join(' / ');
     $('chart-data-table').innerHTML='<table><caption>Values at every infiltration level. Triplets: lower / central / upper. P-values: 10th / median / 90th percentile. Directional probabilities: Wilson 95% lower / estimate / upper.</caption><thead><tr><th scope="col">Infiltration</th><th scope="col">Analysis</th><th scope="col">Difference</th><th scope="col">Fisher p</th><th scope="col">Significant men &gt; women</th><th scope="col">Significant women &gt; men</th><th scope="col">Untestable</th></tr></thead><tbody>'+points.flatMap(point=>point.results.map((r,mode)=>'<tr><th scope="row">'+fraction(point.f)+'</th><td>'+(mode?'Screening':'No screening')+'</td><td>'+pp(mixture(params,point.f,!!mode).delta)+'</td><td>'+interval(r.p,pFormat)+'</td><td>'+interval(r.positive,fraction)+'</td><td>'+interval(r.negative,fraction)+'</td><td>'+fraction(r.untestable)+'</td></tr>')).join('')+'</tbody></table>';
+    describeColumns('chart-data-table',[
+      'Proportion of incoming records that are exogenous, before screening.',analysisHelp,differenceHelp,
+      '10th percentile / median / 90th percentile of two-sided Fisher p-values across testable samples. These are sampling percentiles, not confidence limits.',
+      directionHelp('men')+' Triplet: lower 95% Wilson limit / estimate / upper limit for Monte Carlo error.',
+      directionHelp('women')+' Triplet: lower 95% Wilson limit / estimate / upper limit for Monte Carlo error.',untestableHelp
+    ]);
   }
+  function describeColumns(id,descriptions){
+    document.querySelectorAll(`#${id} thead th`).forEach((th,i)=>{
+      th.title=descriptions[i];th.setAttribute('aria-description',descriptions[i]);th.tabIndex=0;
+    });
+  }
+  const analysisHelp='No screening uses all incoming records. Screening removes records flagged as exogenous.';
+  const differenceHelp='Population response-rate difference, men minus women, in percentage points under the indicated analysis. This is not an individual sample estimate.';
+  const untestableHelp='Fraction of all simulated samples with no retained records in at least one group. Excluded from p-value summaries; counted as no significant result in directional probabilities.';
+  const directionHelp=direction=>`Fraction of all simulated samples with Fisher p < the selected significance threshold and a higher observed response rate for ${direction}. Untestable samples count as no significant result.`;
   function renderSelection(){
     $('selection-title').textContent=`At ${fraction(params.f)} incoming infiltration`;
     const i=Math.round(params.f*50), point=points[i];
@@ -102,6 +124,12 @@
     });
     $('selection-table').innerHTML='<table><thead><tr><th scope="col">Analysis</th><th scope="col">Retained contamination</th><th scope="col">Expected records</th><th scope="col">Difference</th><th scope="col">Median p</th><th scope="col">Significant +</th><th scope="col">Significant −</th><th scope="col">Untestable</th></tr></thead><tbody>'+rows.join('')+'</tbody></table>';
     $('selection-note').textContent=`Incoming groups: ${Math.round(params.N*params.share)} men, ${params.N-Math.round(params.N*params.share)} women. ${params.b0===params.b1?'The human contrast is zero; either significant direction would misrepresent the human null.':params.b0>params.b1?'The human contrast is positive (men > women).':'The human contrast is negative (women > men).'} ${point?'P-value summaries exclude untestable samples.':''}`;
+    describeColumns('selection-table',[
+      analysisHelp,'Expected exogenous fraction among retained records. Undefined when no records can be retained.',
+      'Expected retained sample size across both groups. Actual retained counts vary between simulated samples.',differenceHelp,
+      'Median two-sided Fisher exact p-value across testable simulated samples. Samples with an empty group are excluded.',
+      directionHelp('men'),directionHelp('women'),untestableHelp
+    ]);
     const crossings=[];
     if(complete) for(const [mode,name] of [[0,'No screening'],[1,'Screening']]) {
       for(const threshold of [.05,.01,.001]) {
@@ -119,14 +147,14 @@
   function run(){
     clearTimeout(timer); terminate(); complete=false;points=[];setExportReady(false);$('chart-data-table').textContent='Calculating…';
     try { validate(params); } catch(error) {$('status').textContent=error.message;$('status').classList.add('error');return;}
-    $('status').classList.remove('error');$('status').textContent='Calculating 0 / 51 infiltration levels…';
+    $('status').classList.remove('error');$('status').textContent='Calculating 0 / 51…';
     saveHash();renderDifference();renderSimulated();
     try {
       workerURL=URL.createObjectURL(new Blob([$('simulation-worker').textContent],{type:'text/javascript'}));worker=new Worker(workerURL);
       worker.onmessage=event=>{
         const msg=event.data;
-        if(msg.type==='point') {points[msg.index]=msg.point;if(msg.index%5===0||msg.index===50){renderSimulated();$('status').textContent=`Calculating ${msg.index+1} / 51 infiltration levels…`;}}
-        if(msg.type==='done') {complete=true;renderSimulated();setExportReady(true);$('status').textContent=`${params.reps.toLocaleString()} samples × 51 levels. Complete.`;terminate();}
+        if(msg.type==='point') {points[msg.index]=msg.point;if(msg.index%5===0||msg.index===50){renderSimulated();$('status').textContent=`Calculating ${msg.index+1} / 51…`;}}
+        if(msg.type==='done') {complete=true;renderSimulated();setExportReady(true);$('status').textContent=`${params.reps.toLocaleString()} × 51 · Complete.`;terminate();}
         if(msg.type==='error') fail(msg.message);
       };
       worker.onerror=event=>fail(event.message||'The simulation stopped. Reset the settings to try again.');
@@ -135,7 +163,7 @@
   }
   function fail(message){$('status').textContent=message;$('status').classList.add('error');terminate();}
   function changed(key){
-    const raw=$(key).value;
+    const raw=$(key).value;styleRange($(key));
     params[key]=raw.trim()===''?NaN:Number(raw);
     if(!Number.isFinite(params[key]))$(key).setAttribute('aria-invalid','true');
     else $(key).removeAttribute('aria-invalid');
@@ -159,10 +187,9 @@
     if(restoreFocus)document.querySelector(`[data-fit-axis="${type}"]`).focus({preventScroll:true});
   });
   $('scenario').addEventListener('change',()=>{
-    const presets={neutral:[.5,.5],floor:[.02,.02],reversed:[params.b1,params.b0],faithful:[params.b0,params.b1]};
-    const values=presets[$('scenario').value];if(!values)return;[params.e0,params.e1]=values;syncControls();run();
+    const presets={neutral:[.5,.5],floor:[.02,.02],reversed:[DEFAULTS.b1,DEFAULTS.b0],faithful:[DEFAULTS.b0,DEFAULTS.b1]};
+    const values=presets[$('scenario').value];if(!values)return;params={...DEFAULTS,e0:values[0],e1:values[1]};syncControls();run();
   });
-  $('reset').addEventListener('click',()=>{params={...DEFAULTS};syncControls();$('export-status').textContent='';run();});
   document.querySelectorAll('[data-reset]').forEach(button=>button.addEventListener('click',()=>{
     const section=button.dataset.reset.split(',');
     for(const key of section){params[key]=DEFAULTS[key];$(key).removeAttribute('aria-invalid');}

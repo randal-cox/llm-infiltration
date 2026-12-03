@@ -1,5 +1,5 @@
 // Independent incoming records; fixed group allocation; source-only screening.
-export const DEFAULTS = Object.freeze({ b0: .60, b1: .17, e0: .50, e1: .50, de: .80, db: .95, N: 202, share: .50, f: .26, alpha: .05, reps: 500, seed: 1992 });
+export const DEFAULTS = Object.freeze({ b0: .60, b1: .17, e0: .17, e1: .60, de: .80, db: .95, N: 202, share: .50, f: .26, alpha: .05, reps: 500, seed: 1992 });
 
 // The interactive controls use fixed steps. Normalize imported settings before
 // labels, theoretical values, grid lookup, persistence, or export can use them.

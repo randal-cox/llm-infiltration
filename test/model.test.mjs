@@ -26,7 +26,7 @@ test('absent groups are untestable; constant outcomes with two groups have p=1',
   assert.throws(()=>fisher(4,3,0,4),RangeError);
 });
 test('closed-form purity, sample retention, attenuation, cancellation, and preserved contrast',()=>{
-  const p={...DEFAULTS,f:.5};
+  const p={...DEFAULTS,e0:.5,e1:.5,f:.5};
   const no=mixture(p,.5,false), yes=mixture(p,.5,true);
   close(no.delta,.215);close(no.c,.5);close(yes.c,.1/.575);close(yes.delta,.43*(1-.1/.575));close(yes.m0+yes.m1,116.15);
   close(mixture({...p,e0:.17,e1:.6},.5,false).delta,0);
