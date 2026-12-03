@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5f7f9"><meta name="review-mode" content="anonymous"><title>Contamination sensitivity explorer</title><style>:root{color-scheme:light;--ink:#26343e;--muted:#566775;--line:#d4dce2;--page:#f5f7f9;--blue:#1766a3;--plum:#913f71;--focus:#155d9b;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:15px;color:var(--ink);background:var(--page)}
-*{box-sizing:border-box}body{margin:0}a{color:#155d9b;text-underline-offset:3px}button,input,select{font:inherit}button,select,input[type=number]{border:1px solid #a9b8c4;border-radius:4px;background:white;color:var(--ink)}button{padding:6px 11px;cursor:pointer}button:hover{background:#e9eff5}button:disabled{cursor:wait;opacity:.65}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offset:3px}header{padding:22px 28px 16px;border-bottom:1px solid var(--line);background:white}h1{font-size:1.45rem;font-weight:650;margin:0 0 5px;letter-spacing:-.02em}header p{margin:0;color:var(--muted);font-size:.93rem}.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:13px}.toolbar label{display:flex;gap:7px;align-items:center}.toolbar select{padding:5px}.toolbar button{margin-left:auto}.workspace{display:grid;grid-template-columns:290px minmax(0,1fr);align-items:start}aside{padding:20px;background:white;border-right:1px solid var(--line)}fieldset{padding:0 0 14px;margin:0 0 16px;border:0;border-bottom:1px solid var(--line)}legend{font-weight:650;margin-bottom:10px;padding:0}.control{margin-bottom:15px}.control:last-child{margin-bottom:0}.control-head{display:flex;align-items:center;gap:5px}.control-head label{flex:1;font-size:.9rem}.control-head output{font-variant-numeric:tabular-nums;font-size:.9rem;min-width:43px;text-align:right}.control input[type=range]{display:block;width:100%;height:24px;margin:4px 0 0;accent-color:var(--blue);cursor:pointer}.control-help{display:none}.control:focus-within .control-help,.control:hover .control-help{display:block;color:var(--muted);font-size:.8rem;margin:4px 0 0;line-height:1.45}.settings-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0;font-size:.9rem}.settings-row input{width:105px;padding:5px}.settings-row select{padding:5px}.hint{color:var(--muted);font-size:.82rem;line-height:1.5;margin:8px 0}.plots{padding:18px 22px;min-width:0}.plot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.plot{background:white;padding:16px 16px 9px;border:1px solid var(--line);border-radius:5px;min-width:0;margin:0}.plot h2{font-size:1rem;font-weight:650;margin:0 0 5px}.plot figcaption{font-size:.8rem;color:var(--muted);line-height:1.45;min-height:35px;margin:0 0 9px}.chart{height:260px;width:100%;min-width:0}.legend{min-height:25px;font-size:.77rem;line-height:1.5;margin-top:9px}.legend span{white-space:nowrap}.key{display:inline-flex;align-items:center;gap:6px;margin-right:15px;font-size:.85rem}.key:before{content:"";width:19px;border-top:2px solid var(--blue)}.key.screen:before{border-color:var(--plum);border-top-style:dashed}.plot-key{margin:0 0 14px}.run-status{min-height:24px;font-size:.86rem;color:var(--muted);margin-left:auto}.selection{background:white;border:1px solid var(--line);border-radius:5px;padding:15px 17px;margin-top:20px}.selection h2{font-size:1rem;margin:0 0 10px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:.86rem;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:8px 10px;border-bottom:1px solid #e5eaf0;white-space:nowrap}th:first-child,td:first-child{text-align:left}th{font-weight:600}tr:last-child td{border-bottom:0}.crossings{font-size:.8rem;color:var(--muted);line-height:1.5;margin-top:10px}.details-section{padding:0 28px 28px}details{background:white;border:1px solid var(--line);border-radius:5px;margin-top:12px}summary{cursor:pointer;padding:13px 16px;font-weight:600;font-size:.93rem}.disclosure{padding:0 20px 17px;line-height:1.65;max-width:100ch}.disclosure p{margin:12px 0}.disclosure h3{font-size:1rem;margin:20px 0 8px}.disclosure ul{padding-left:22px}.di-equation{margin:18px 0;overflow-x:auto;text-align:center;padding:8px 0;position:relative}.di-eq-number{margin-left:15px;font-size:.85rem;color:var(--muted)}.di-math math{font-size:1.07em}.di-equation math{font-size:1.12em}.citation-endnotes{font-size:.9rem}.citation-endnotes li{margin-bottom:12px}.error{color:#a12c2c}.export-row{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:15px}.export-row small{color:var(--muted)}.skip{position:absolute;left:10px;top:-100px;background:white;padding:10px;z-index:5}.skip:focus{top:10px}.pending .chart{opacity:.45}footer{padding:12px 28px 25px;color:var(--muted);font-size:.8rem}citation-inspector{display:block}.letter{max-width:880px;margin:30px auto;background:white;padding:45px 60px;line-height:1.75}.letter h1{font-size:1.7rem;line-height:1.3;margin-bottom:18px}.letter h2{font-size:1.1rem;margin-top:28px}.letter .byline{color:var(--muted);margin-bottom:25px}.letter figure{margin:25px 0}.letter img{max-width:100%;height:auto}.letter figcaption{font-size:.88rem;line-height:1.5;color:var(--muted)}.letter-nav{padding:12px 24px;background:white;border-bottom:1px solid var(--line);display:flex;gap:20px;font-size:.9rem}.threshold-note{font-size:.78rem;color:var(--muted);margin-top:8px}.dygraph-axis-label{font-family:inherit!important;font-size:11px!important;color:var(--muted)!important}.dygraph-label{font-family:inherit!important;font-size:12px!important;color:var(--ink)!important}.dygraph-legend{background:transparent!important;width:auto!important}.dygraph-legend>span{margin-right:8px}noscript{display:block;padding:15px;background:#fff4d8}
+*{box-sizing:border-box}body{margin:0}a{color:#155d9b;text-underline-offset:3px}button,input,select{font:inherit}button,select,input[type=number]{border:1px solid #a9b8c4;border-radius:4px;background:white;color:var(--ink)}button{padding:6px 11px;cursor:pointer}button:hover{background:#e9eff5}button:disabled{cursor:wait;opacity:.65}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offset:3px}header{padding:22px 28px 16px;border-bottom:1px solid var(--line);background:white}h1{font-size:1.45rem;font-weight:650;margin:0 0 5px;letter-spacing:-.02em}header p{margin:0;color:var(--muted);font-size:.93rem}.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:13px}.toolbar label{display:flex;gap:7px;align-items:center}.toolbar select{padding:5px}.toolbar button{margin-left:auto}.workspace{display:grid;grid-template-columns:290px minmax(0,1fr);align-items:start}aside{padding:20px;background:white;border-right:1px solid var(--line)}fieldset{padding:0 0 14px;margin:0 0 16px;border:0;border-bottom:1px solid var(--line)}legend{font-weight:650;margin-bottom:10px;padding:0}.control{margin-bottom:15px}.control:last-child{margin-bottom:0}.control-head{display:flex;align-items:center;gap:5px}.control-head label{flex:1;font-size:.9rem}.control-head output{font-variant-numeric:tabular-nums;font-size:.9rem;min-width:43px;text-align:right}.control input[type=range]{display:block;width:100%;height:24px;margin:4px 0 0;accent-color:var(--blue);cursor:pointer}.control-help{display:none}.control:focus-within .control-help,.control:hover .control-help{display:block;color:var(--muted);font-size:.8rem;margin:4px 0 0;line-height:1.45}.settings-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0;font-size:.9rem}.settings-row input{width:105px;padding:5px}.settings-row select{padding:5px}.hint{color:var(--muted);font-size:.82rem;line-height:1.5;margin:8px 0}.plots{padding:18px 22px;min-width:0}.plot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.plot{background:white;padding:16px 16px 9px;border:1px solid var(--line);border-radius:5px;min-width:0;margin:0}.plot h2{font-size:1rem;font-weight:650;margin:0 0 5px}.plot figcaption{font-size:.8rem;color:var(--muted);line-height:1.45;min-height:35px;margin:0 0 9px}.chart{height:260px;width:100%;min-width:0}.legend{min-height:25px;font-size:.77rem;line-height:1.5;margin-top:9px}.legend span{white-space:nowrap}.key{display:inline-flex;align-items:center;gap:6px;margin-right:15px;font-size:.85rem}.key:before{content:"";width:19px;border-top:2px solid var(--blue)}.key.screen:before{border-color:var(--plum);border-top-style:dashed}.plot-key{margin:0 0 14px}.run-status{min-height:24px;font-size:.86rem;color:var(--muted);margin-left:auto}.selection{background:white;border:1px solid var(--line);border-radius:5px;padding:15px 17px;margin-top:20px}.selection h2{font-size:1rem;margin:0 0 10px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:.86rem;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:8px 10px;border-bottom:1px solid #e5eaf0;white-space:nowrap}th:first-child,td:first-child{text-align:left}th{font-weight:600}tr:last-child td{border-bottom:0}.crossings{font-size:.8rem;color:var(--muted);line-height:1.5;margin-top:10px}.details-section{padding:0 28px 28px}details{background:white;border:1px solid var(--line);border-radius:5px;margin-top:12px}summary{cursor:pointer;padding:13px 16px;font-weight:600;font-size:.93rem}.disclosure{padding:0 20px 17px;line-height:1.65}.disclosure p{margin:12px 0}.disclosure h3{font-size:1rem;margin:20px 0 8px}.disclosure ul{padding-left:22px}.di-equation{margin:18px 0;overflow-x:auto;text-align:center;padding:8px 0;position:relative}.di-eq-number{margin-left:15px;font-size:.85rem;color:var(--muted)}.di-math math{font-size:1.07em}.di-equation math{font-size:1.12em}.citation-endnotes{font-size:.9rem}.citation-endnotes li{margin-bottom:12px}.error{color:#a12c2c}.export-row{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:15px}.export-row small{color:var(--muted)}.skip{position:absolute;left:10px;top:-100px;background:white;padding:10px;z-index:5}.skip:focus{top:10px}.pending .chart{opacity:.45}footer{padding:12px 28px 25px;color:var(--muted);font-size:.8rem}citation-inspector{display:block}.letter{max-width:880px;margin:30px auto;background:white;padding:45px 60px;line-height:1.75}.letter h1{font-size:1.7rem;line-height:1.3;margin-bottom:18px}.letter h2{font-size:1.1rem;margin-top:28px}.letter .byline{color:var(--muted);margin-bottom:25px}.letter figure{margin:25px 0}.letter img{max-width:100%;height:auto}.letter figcaption{font-size:.88rem;line-height:1.5;color:var(--muted)}.letter-nav{padding:12px 24px;background:white;border-bottom:1px solid var(--line);display:flex;gap:20px;font-size:.9rem}.threshold-note{font-size:.78rem;color:var(--muted);margin-top:8px}.dygraph-axis-label{font-family:inherit!important;font-size:11px!important;color:var(--muted)!important}.dygraph-label{font-family:inherit!important;font-size:12px!important;color:var(--ink)!important}.dygraph-legend{background:transparent!important;width:auto!important}.dygraph-legend>span{margin-right:8px}noscript{display:block;padding:15px;background:#fff4d8}
 @media(min-width:1500px){.chart{height:310px}.workspace{grid-template-columns:310px minmax(0,1fr)}}
 @media(max-width:1050px){.workspace{grid-template-columns:255px minmax(0,1fr)}.plot-grid{grid-template-columns:1fr}.chart{height:290px}}
 @media(max-width:650px){header{padding:18px}h1{font-size:1.25rem}.workspace{display:block}aside{border-right:0;border-bottom:1px solid var(--line);padding:18px;display:grid;grid-template-columns:1fr 1fr;gap:0 20px}fieldset{min-width:0}.settings{grid-column:1/-1}.plots{padding:16px 10px}.plot{padding:12px 8px}.chart{height:260px}.details-section{padding:0 10px 20px}.toolbar button{margin-left:0}.run-status{width:100%;margin-left:0}.letter{padding:25px 20px;margin:0}.settings-row input,.settings-row select{font-size:16px}.control input[type=range]{height:35px}.control-help{display:block}.letter-nav{flex-wrap:wrap}.disclosure{padding:0 14px 14px}}
@@ -22,6 +22,8 @@
 .chart div:has(>.dygraph-axis-label){pointer-events:none}
 
 .version{display:inline-block;font-size:.62em;font-weight:400;color:var(--muted);white-space:nowrap;margin-left:8px}
+
+.license-component pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:0 16px 14px;font-size:.8rem;line-height:1.6}.license-component{border-color:#e0e6eb}
 </style><style>.dygraph-legend{position:absolute;font-size:14px;z-index:10;width:250px;background:#fff;line-height:normal;text-align:left;overflow:hidden}.dygraph-legend[dir=rtl]{text-align:right}.dygraph-legend-line{display:inline-block;position:relative;bottom:.5ex;padding-left:1em;height:1px;border-bottom-width:2px;border-bottom-style:solid}.dygraph-legend-dash{display:inline-block;position:relative;bottom:.5ex;height:1px;border-bottom-width:2px;border-bottom-style:solid}.dygraph-roller{position:absolute;z-index:10}.dygraph-annotation{position:absolute;z-index:10;overflow:hidden}.dygraph-default-annotation{border:1px solid #000;background-color:#fff;text-align:center}.dygraph-axis-label{z-index:10;line-height:normal;overflow:hidden;color:#000}.dygraph-title{font-weight:700;z-index:10;text-align:center}.dygraph-xlabel{text-align:center}.dygraph-label-rotate-left{text-align:center;transform:rotate(90deg);-webkit-transform:rotate(90deg);-moz-transform:rotate(90deg);-o-transform:rotate(90deg);-ms-transform:rotate(90deg)}.dygraph-label-rotate-right{text-align:center;transform:rotate(-90deg);-webkit-transform:rotate(-90deg);-moz-transform:rotate(-90deg);-o-transform:rotate(-90deg);-ms-transform:rotate(-90deg)}
 /*# sourceMappingURL=dygraph.min.css.map */</style></head>
 <body>
@@ -122,8 +124,7 @@ https://doi.org/10.1093/oxfordjournals.aje.a112510" target="_blank" rel="noopene
 <li id="simulator-review-note-doi-10-1177-25152459241231581" tabindex="-1" data-ci-reference-record="doi-10-1177-25152459241231581" data-ci-tags="[]"><span dir="auto" data-ci-title-start="93" data-ci-title-length="74">Stosic, M. D., Murphy, B. A., Duong, F., Fultz, A. A., Harvey, S. E., &amp; Bernieri, F. (2024). Careless Responding: Why Many Findings Are Spurious or Spuriously Inflated. <em>Advances in Methods and Practices in Psychological Science, 7</em>(1), Article 25152459241231581. https://doi.org/10.1177/25152459241231581</span><div class="citation-note-actions" data-citation-part="note-actions" data-ci-note-record="doi-10-1177-25152459241231581"><a class="citation-icon" data-citation-part="icon" href="https://doi.org/10.1177/25152459241231581" aria-label="Open DOI" title="Open DOI
 https://doi.org/10.1177/25152459241231581" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 15 6-6 M8 16l-1 1a3 3 0 0 1-4-4l5-5a3 3 0 0 1 4 0 M16 8l1-1a3 3 0 0 1 4 4l-5 5a3 3 0 0 1-4 0"/></svg></a><span class="citation-backlinks" data-citation-part="backlinks"><span aria-hidden="true" class="citation-backlink-separator" data-citation-part="backlink-separator">·</span><a class="citation-icon" data-citation-part="icon" href="#simulator-review-cite-doi-10-1177-25152459241231581-1" aria-label="Return to “…and examine effect sizes, power, and screening. Stosic and colleagues [Stosic et al.] explain why careless responding can…” (occurrence a)" title="Return to “…and examine effect sizes, power, and screening. Stosic and colleagues [Stosic et al.] explain why careless responding can…” (occurrence a)">a<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m10 6-6 6 6 6 M4 12h11a4 4 0 0 0 4-4"/></svg></a></span></div></li></ol></section></div></details>
 <details><summary>Reproduce and export a run</summary><div class="disclosure"><p>Version 0.0.0. All calculations run in this file. No data are uploaded. Downloaded results include the random seed, sample count, threshold, and model settings. PNG and SVG include all four charts at their current zoom, settings, and the Buss source. SVG retains editable vector paths and a text description.</p><p>A settings link stores the parameters after # in the address; these are not sent to the server. It reproduces the run when the simulator is hosted. A local file link works only where the file is available at the same location.</p></div></details>
-<details id="software-credits"><summary>Software credits and licenses</summary><div class="disclosure"><pre style="white-space:pre-wrap;font-size:.8rem">LICENSE
-MIT License
+<details id="software-credits"><summary>Software credits and licenses</summary><div class="disclosure"><details class="license-component"><summary>Explorer — MIT</summary><pre>MIT License
 
 Copyright (c) 2026 The authors (identities withheld for peer review)
 
@@ -144,10 +145,8 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
-
-vendor/dygraphs-LICENSE.txt
-dygraphs is MIT-licenced:
+</pre></details>
+<details class="license-component"><summary>Dygraphs — charts</summary><pre>dygraphs is MIT-licenced:
 
 Copyright (c) 2006, 2009, 2011, 2012, 2013, 2017
 	Dan Vanderkam &lt;danvdk@gmail.com&gt;
@@ -215,10 +214,8 @@ relevant licence files of those external libraries for details.
 
 The icons under common/ are CC0-licenced and adapted by mirabilos.
 In Debian, /usr/share/common-licenses/CC0-1.0 has the full text.
-
-
-vendor/draft/LICENSE
-MIT License
+</pre></details>
+<details class="license-component"><summary>draft.inator — equations</summary><pre>MIT License
 
 Copyright (c) 2026 draft.inator contributors
 
@@ -239,10 +236,8 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
-
-vendor/katex/LICENSE
-The MIT License (MIT)
+</pre></details>
+<details class="license-component"><summary>KaTeX — formula rendering</summary><pre>The MIT License (MIT)
 
 Copyright (c) 2013-2020 Khan Academy and other contributors
 
@@ -263,10 +258,8 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
-
-vendor/cite/LICENSE
-MIT License
+</pre></details>
+<details class="license-component"><summary>cite.inator — citations</summary><pre>MIT License
 
 Copyright (c) 2026 citation.inator contributors
 
@@ -287,10 +280,8 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
-
-vendor/cite/THIRD_PARTY_LICENSES.txt
-parse5 7.3.0
+</pre></details>
+<details class="license-component"><summary>Citation dependencies — additional notices</summary><pre>parse5 7.3.0
 Copyright (c) 2013-2019 Ivan Nikulin (ifaaan@gmail.com, https://github.com/inikulin)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -608,7 +599,7 @@ pdfjs-dist 6.5.438
       of your accepting any such warranty or additional liability.
 
    END OF TERMS AND CONDITIONS
-</pre></div></details>
+</pre></details></div></details>
 </section>
 </citation-inspector>
 <script id="saved-settings" type="application/json">{}</script>

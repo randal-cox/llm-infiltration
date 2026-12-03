@@ -138,9 +138,13 @@ try{
   const reviewPath=path.join(out,'reviewer-results.json');await reviewDownload.saveAs(reviewPath);
   assert.deepEqual(JSON.parse(await fs.readFile(reviewPath,'utf8')).points,results.points);
   await review.close();
+  await page.locator('details').filter({has:page.locator('summary', {hasText:'Reproduce and export a run'})}).evaluate(el=>el.open=true);
   for(const width of [390,768,1280,2560]){
     await page.setViewportSize({width,height:1000});await page.waitForTimeout(100);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`Page overflow at ${width}px`);
+    for(const body of await page.locator('details[open]>.disclosure').all()){
+      assert.ok(await body.evaluate(el=>Math.abs(el.getBoundingClientRect().width-el.parentElement.clientWidth)<2),'Disclosure text must fill its visible container');
+    }
     for(const chart of await page.locator('.chart').all()){const box=await chart.boundingBox();assert.ok(box.width>150&&box.height>150);}
     for(const icon of await page.locator('[data-fit-axis]').all()){
       await icon.scrollIntoViewIfNeeded();

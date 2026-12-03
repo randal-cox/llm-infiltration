@@ -68,7 +68,9 @@ for(const page of ['simulator','letter','simulator-review']){
   const compiled=compileHTML(html,pageCache,{citationStyle:'apa',namespace:page,endnotesHeading:'References',includeDiagnostics:true});
   if(compiled.diagnostics?.length)throw new Error(JSON.stringify(compiled.diagnostics));
   html=compiled.html;
-  const licenses=licenseParts.map(({name,text})=>`${name}\n${anonymous&&name==='LICENSE'?text.replace('Copyright (c) 2026 Randal Cox','Copyright (c) 2026 The authors (identities withheld for peer review)'):text}`).join('\n\n');
+  const licenseLabels={'LICENSE':'Explorer — MIT','vendor/dygraphs-LICENSE.txt':'Dygraphs — charts','vendor/draft/LICENSE':'draft.inator — equations','vendor/katex/LICENSE':'KaTeX — formula rendering','vendor/cite/LICENSE':'cite.inator — citations','vendor/cite/THIRD_PARTY_LICENSES.txt':'Citation dependencies — additional notices'};
+  const licenses=licenseParts.map(({name,text})=>`<details class="license-component"><summary>${escape(licenseLabels[name])}</summary><pre>${escape(anonymous&&name==='LICENSE'?text.replace('Copyright (c) 2026 Randal Cox','Copyright (c) 2026 The authors (identities withheld for peer review)'):text)}</pre></details>`).join('\n');
+
   const pageInspector=inspector+`\ninitializeCitationInspector(document.getElementById('scholarly'),{cache:${jsonSafe(pageCache)},activation:'both'});`;
   const substitutions={
     '/*__STYLES__*/':styles,
@@ -80,7 +82,7 @@ for(const page of ['simulator','letter','simulator-review']){
     '/*__INSPECTOR__*/':scriptSafe(pageInspector),
     '__REVIEW_MODE__':anonymous?'anonymous':'public',
     '__SAVED_SETTINGS__':'{}',
-    '__LICENSES__':escape(licenses)
+    '__LICENSES__':licenses
   };
   for(const [token,value] of Object.entries(substitutions))html=html.replace(token,()=>value);
   if(!/^<!doctype html>/i.test(html.trim()))html='<!doctype html>\n'+html;
