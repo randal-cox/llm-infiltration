@@ -10,12 +10,20 @@
     "build:check": "node tools/build.mjs --check",
     "test": "node --test test/*.test.mjs",
     "test:browser": "node test/browser.mjs",
-    "check": "npm run build:check && npm test && python3 tools/reference.py --check && npm run test:browser"
+    "check": "npm run check:core && npm run test:matrix && npm run test:touch",
+    "browsers:install": "node node_modules/playwright-core/cli.js install chromium firefox webkit",
+    "test:coverage": "node tools/coverage.mjs",
+    "test:accessibility": "node test/accessibility.mjs",
+    "test:equations": "node test/equation-layout.mjs",
+    "test:touch": "node test/touch.mjs",
+    "test:matrix": "node tools/browser-matrix.mjs",
+    "check:core": "npm run build:check && npm test && npm run test:coverage && python3 tools/reference.py --check"
   },
   "engines": {
     "node": ">=22"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "playwright": "1.62.1"
   }
 }

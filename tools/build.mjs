@@ -35,7 +35,9 @@ function renderMath(source){
     const tex=m.tex.replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&amp;','&');
     const value=mathHTML({...m,tex},katex,{number:m.label?labels.get(m.label):undefined});
     if(value.error)throw new Error(value.error);
-    return {...m,html:value.html};
+    // Wide display formulas must remain keyboard-scrollable at narrow widths.
+    const html=m.display?value.html.replace('<span class="katex">','<span class="katex" tabindex="0">'):value.html;
+    return {...m,html};
   });
   for(const m of rendered.reverse())result=result.slice(0,m.start)+m.html+result.slice(m.end);
   return result.replace(/\{ref (eq:[a-z0-9_-]+)\}/g,(_,label)=>{
@@ -46,7 +48,8 @@ function renderMath(source){
 const styles=await read('src/styles.css');
 // Accessible text-size adapter; upstream source bytes and notices stay intact.
 const minimumTextSize=css=>css.replace(/font-size:\s*([.\d]+(?:px|rem|em|pt))/g,'font-size:max(11pt,$1)').replace(/font:\s*([^;{}]+)/g,(declaration)=>declaration.replace(/(?<![\w.])([.\d]+(?:px|rem|em|pt))(?=[/\s])/,'max(11pt,$1)'));
-const citeCSS=minimumTextSize(await read('vendor/cite/citation-inspector.css'));
+const citeCSS=minimumTextSize(await read('vendor/cite/citation-inspector.css'))+
+  '\n/* A touch modal needs a visible dismissal action, including before keyboard focus. */\n[data-citation-part~="modal-dismiss"]:not([hidden]){position:static;width:auto;height:auto;min-inline-size:2.75rem;min-block-size:2.75rem;overflow:visible;clip-path:none;padding:.35rem .5rem;border:1px solid var(--ci-line)}\n';
 let inspector=await read('vendor/cite/citation-inspector.mjs');
 inspector=inspector.replace('new URL("./citation-inspector.css", import.meta.url)',`new URL(${JSON.stringify('data:text/css;base64,'+Buffer.from(citeCSS).toString('base64'))})`);
 // Minimal detached-file adapter: omit a non-HTTP origin when there are no site
@@ -54,6 +57,13 @@ inspector=inspector.replace('new URL("./citation-inspector.css", import.meta.url
 const originExpression='siteOrigin: this.ownerDocument.location.origin';
 if(inspector.split(originExpression).length!==3)throw new Error('Review the cite file-origin adapter after a dependency change.');
 inspector=inspector.replaceAll(originExpression,'siteOrigin: /^https?:$/.test(this.ownerDocument.location.protocol) ? this.ownerDocument.location.origin : undefined');
+// A citation panel is a dialog, so its local heading is not a second page banner.
+const panelHeader='const header = element("header", "", "panel-header");';
+if(inspector.split(panelHeader).length!==2)throw new Error('Review citation panel landmark adapter after dependency changes.');
+inspector=inspector.replace(panelHeader,'const header = element("div", "", "panel-header");');
+const panelFooter='const footer = element("footer", "", "panel-actions");';
+if(inspector.split(panelFooter).length!==2)throw new Error('Review citation action landmark adapter after dependency changes.');
+inspector=inspector.replace(panelFooter,'const footer = element("div", "", "panel-actions");');
 // Bundle the public browser module into the inline module; retain its implementation and notices.
 inspector=inspector.replace(/export\s*\{[^}]*\};\s*$/,'');
 const model=(await read('src/model.mjs')).replace(/^export /gm,'');
@@ -73,7 +83,7 @@ for(const page of ['simulator','letter','simulator-review']){
   const licenseLabels={'LICENSE':'Contamination Explorer — MIT','vendor/dygraphs-LICENSE.txt':'Dygraphs — charts','vendor/draft/LICENSE':'draft.inator — equations','vendor/katex/LICENSE':'KaTeX — formula rendering','vendor/cite/LICENSE':'cite.inator — citations','vendor/cite/THIRD_PARTY_LICENSES.txt':'Citation dependencies — additional notices'};
   const licenses=licenseParts.map(({name,text})=>`<details class="license-component"><summary>${escape(licenseLabels[name])}</summary><pre>${escape(anonymous&&name==='LICENSE'?text.replace('Copyright (c) 2026 Randal Cox','Copyright (c) 2026 The authors (identities withheld for peer review)'):text)}</pre></details>`).join('\n');
 
-  const pageInspector=inspector+`\ninitializeCitationInspector(document.getElementById('scholarly'),{cache:${jsonSafe(pageCache)},activation:'both'});`;
+  const pageInspector=(await read('src/math-keyboard.js'))+'\n'+inspector+`\ninitializeCitationInspector(document.getElementById('scholarly'),{cache:${jsonSafe(pageCache)},activation:'both'});`;
   const substitutions={
     '/*__STYLES__*/':styles,
     '/*__DYGRAPH_CSS__*/':minimumTextSize(await read('vendor/dygraph.min.css')),

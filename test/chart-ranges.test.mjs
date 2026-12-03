@@ -23,3 +23,15 @@ test('logarithmic fits, flat data, missing data, and full-domain requests stay f
   assert.ok(plotRange('difference',[0,43],'full')[0]<=-100);
   const fitted=plotRange('pvalue',[.01,.5]);assert.ok(fitted[0]>.0001&&fitted[1]>=.5);
 });
+test('axis ticks respect signed and probability domains, tiny rates, and degenerate windows',()=>{
+  assert.deepEqual(plotRange('pvalue',[]),[1e-12,1.12]);
+  assert.deepEqual(plotRange('pvalue',[.2],'full'),[1e-12,1.12]);
+  const signed=boundedTicks(-200,200,'difference');
+  assert.ok(signed.some(t=>t.v<0)&&signed.some(t=>t.v>0));
+  assert.ok(signed.every(t=>t.v>=-100&&t.v<=100&&t.label.endsWith(' pp')));
+  assert.deepEqual(boundedTicks(.4,.4,'positive'),[{v:.4,label:'40.0%'}]);
+  assert.deepEqual(boundedTicks(43,43,'difference'),[{v:43,label:'43.0 pp'}]);
+  const tiny=boundedTicks(-.01,.0004,'negative');
+  assert.ok(tiny.every(t=>t.v>=0&&t.v<=.0004));
+  assert.ok(tiny.some(t=>t.label==='0.02%'));
+});

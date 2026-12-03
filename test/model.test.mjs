@@ -60,6 +60,13 @@ test('seeded calculations replay exactly; no-screen analysis matches screened an
   assert.deepEqual(a,b);assert.deepEqual(a.results[0],a.results[1]);
   const rng=randomGenerator(1992);assert.notEqual(rng(),rng());
 });
+test('evicting an oversized Fisher cache preserves seeded simulation results',()=>{
+  const p={...DEFAULTS,N:20,reps:100};
+  const uncached=simulatePoint(p,.42);
+  const cache=new Map(Array.from({length:60001},(_,i)=>['unused-'+i,0]));
+  assert.deepEqual(simulatePoint(p,.42,cache),uncached);
+  assert.ok(cache.size>0&&cache.size<=60000);
+});
 test('validation rejects nonfinite, impossible group allocation, and invalid sample controls',()=>{
   for(const bad of [{N:NaN},{N:1},{b0:-1},{b1:2},{de:NaN},{share:0},{share:1},{seed:-1},{seed:1.5},{reps:0},{alpha:.02}])assert.throws(()=>validate({...DEFAULTS,...bad}));
 });

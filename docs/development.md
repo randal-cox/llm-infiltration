@@ -10,12 +10,12 @@ For a full source rebuild, use Node 22+ and Python 3.10+:
 
 ```sh
 npm ci
-npx playwright install chromium
+npm run browsers:install
 npm run check
 python3 tools/reference.py --check
 ```
 
-The Playwright install downloads only the test browser. The build, numerical tests, reference check, and runtime simulator do not call the network. Browser tests use isolated contexts and a temporary loopback HTTP server, and also open a detached file offline. `BROWSER_EXECUTABLE` can select an already installed compatible Chromium. Browser installation and its system dependencies are environment setup, not product requirements.
+The browser install downloads the test browsers. The build, numerical tests, reference check, and runtime simulator do not call the network. Browser tests use isolated contexts and a temporary loopback HTTP server, and also open a detached file offline. `BROWSER_EXECUTABLE` can select an already installed compatible Chromium. Browser installation and its system dependencies are environment setup, not product requirements.
 
 | Input / command | Output |
 |---|---|
@@ -71,3 +71,9 @@ All interface text has an 11pt CSS floor, including chart labels, MathML indices
 The Scenario menu lives above the sliders. Reversed human rates is the startup example. Selecting any example restores its complete parameters; any departure from those parameters is labeled Custom. There is no redundant global Reset. Each section retains its own quiet reset. Preset help carries the Buss citation and equal-allocation assumption. Chart actions live above the charts. A single global legend replaces repeated idle panel legends, while hover values remain available. Both numerical tables explain every column through focusable headings with native hovers and accessible descriptions.
 
 The page header carries a compact run-status badge and an embedded SVG icon/favicon. Chart interaction instructions live in the ? Help disclosure beside the single chart legend; its hover title exposes the same instructions. The icon is product-owned vector artwork in src/icon.svg; it adds no runtime dependency.
+
+## Expanded acceptance
+
+See [testing-matrix.md](testing-matrix.md), [testing-coverage.md](testing-coverage.md), and [accessibility-testing.md](accessibility-testing.md). `npm run check` includes measured core coverage, all three browser engines, equation geometry, axe/keyboard checks and touch profiles. GitHub CI splits these into independent engine jobs. Distribution remains standalone.
+
+The build adapts citation-panel header/footer semantics and visible modal dismissal without altering pinned vendor bytes. Displayed formulas use a centered grid with right-hand numbers; only the formula body scrolls, with unmodified keyboard-arrow/Home/End support across engines. Modified assistive-navigation keystrokes are left untouched. [manual-acceptance.md](manual-acceptance.md) records the remaining native-reader and physical-device tasks.

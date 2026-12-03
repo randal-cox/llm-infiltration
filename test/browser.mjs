@@ -1,13 +1,15 @@
-import {chromium} from 'playwright';
+import {chromium,firefox,webkit} from 'playwright';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import http from 'node:http';
 
-const root=path.resolve(import.meta.dirname,'..'), out=path.join(root,'test-results');
+const engine=process.env.BROWSER_ENGINE||'chromium';
+if(!['chromium','firefox','webkit'].includes(engine))throw new Error('Unknown browser engine');
+const root=path.resolve(import.meta.dirname,'..'), out=path.join(root,'test-results','browser',engine);
 await fs.mkdir(out,{recursive:true});
-const browser=await chromium.launch({headless:true,...(process.env.BROWSER_EXECUTABLE?{executablePath:process.env.BROWSER_EXECUTABLE}:{})});
+const browser=await ({chromium,firefox,webkit})[engine].launch({headless:true,...(engine==='chromium'&&process.env.BROWSER_EXECUTABLE?{executablePath:process.env.BROWSER_EXECUTABLE}:{})});
 const errors=[], remote=[], context=await browser.newContext({viewport:{width:1360,height:1000},acceptDownloads:true});
 const page=await context.newPage();
 page.on('pageerror',e=>errors.push(e.message));
@@ -17,7 +19,10 @@ const complete=()=>page.waitForFunction(()=>document.getElementById('status').te
 const slider=async(id,value)=>{await page.locator('#'+id).evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));},String(value));};
 let server;
 try{
-  await context.setOffline(true);
+  // WebKit's emulated-offline mode rejects file: navigation before page code.
+  // Block all HTTP(S) resources instead, then assert none were requested.
+  if(engine==='webkit')await context.route(/^https?:\/\//,route=>route.abort('internetdisconnected'));
+  else await context.setOffline(true);
   await page.goto(fileURL);await complete();
   assert.equal(await page.locator('#alpha').inputValue(),'0.05');
   const globals=page.getByRole('group',{name:'Parameter controls',exact:true});
@@ -178,11 +183,12 @@ try{
   assert.match(await page.locator('#selection-table tbody tr').nth(1).innerText(),/100\.0%/);
   // Hosted path is a separate integration check; no public service is changed.
   await context.setOffline(false);
+  if(engine==='webkit')await context.unroute(/^https?:\/\//);
   server=http.createServer(async(req,res)=>{try{const name=new URL(req.url,'http://127.0.0.1').pathname;const body=await fs.readFile(path.join(root,name==='/'?'simulator.html':name.slice(1)));res.setHeader('Content-Type','text/html');res.end(body);}catch{res.statusCode=404;res.end('Not found');}});
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   await page.goto(`http://127.0.0.1:${server.address().port}/simulator.html`);await complete();
   await page.locator('.preset-note>summary').click();
   await page.locator('.citation-cite').first().click();await page.waitForFunction(()=>document.querySelector('citation-inspector').hasAttribute('open'));
   assert.deepEqual(errors,[],'Browser runtime errors occurred.');
-  console.log('Browser checks passed: offline/hosted files, four plots, fitted axes and axis reset buttons, drag/double-click/keyboard zoom, isolated resets, citations/math, exports/replay, generated anonymous parity, 390/768/1280/2560px.');
+  console.log(engine+' browser checks passed: offline/hosted files, four plots, fitted axes and axis reset buttons, drag/double-click/keyboard zoom, isolated resets, citations/math, exports/replay, generated anonymous parity, 390/768/1280/2560px.');
 }finally{if(server)await new Promise(resolve=>server.close(resolve));await browser.close();}
