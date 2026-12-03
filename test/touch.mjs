@@ -62,7 +62,9 @@ for(const engine of only?[only]:Object.keys(engines)){
     const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#download-svg').tap()]);
     await download.saveAs(path.join(out,'charts.svg'));assert.match(await fs.readFile(path.join(out,'charts.svg'),'utf8'),/<svg/);
     await page.locator('.chart-help>summary').tap();assert.equal(await page.locator('.chart-help').getAttribute('open'),'');
-    await page.screenshot({path:path.join(out,'touch.png'),fullPage:true});
+    // The expanded 102-row table can exceed WebKit's raster limit at phone DPR.
+    // Keep a viewport receipt; all table/interaction assertions above still run.
+    await page.screenshot({path:path.join(out,'touch.png')});
     assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
     summaries.push({engine,version:browser.version(),profile:name,passed:true,capabilities,drag,limits:'Emulated touch profiles and trusted browser events; no physical iPhone/iPad hardware claim.'});
     await context.close();
