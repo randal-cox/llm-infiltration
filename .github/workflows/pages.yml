@@ -1,6 +1,11 @@
 name: Publish pages
 on:
   workflow_dispatch:
+    inputs:
+      static_preview:
+        description: Publish selected static preview pages without releasing the local editor
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -24,7 +29,18 @@ jobs:
           python-version: '3.12'
       - run: npm ci
       - run: node node_modules/playwright-core/cli.js install --with-deps chromium firefox webkit
-      - run: npm run check
+      - if: ${{ !inputs.static_preview }}
+        run: npm run check
+      - name: Check static coauthor preview
+        if: ${{ inputs.static_preview }}
+        run: |
+          npm run check:core
+          for engine in chromium firefox webkit; do
+            BROWSER_ENGINE="$engine" node test/browser.mjs
+            BROWSER_ENGINE="$engine" node test/equation-layout.mjs
+            BROWSER_ENGINE="$engine" node test/accessibility.mjs
+          done
+          npm run test:touch
       - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
       - name: Package only public standalone pages
         run: |
