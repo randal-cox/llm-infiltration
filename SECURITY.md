@@ -8,6 +8,6 @@ Treat imported URL/saved settings as untrusted: accept only named numeric parame
 
 For a security concern, use GitHub's private vulnerability reporting if the repository exposes it. Otherwise contact the maintainer through their GitHub profile before posting sensitive details publicly. Do not place secrets or an executable attack example in a public issue. This document does not claim that private reporting is enabled or that a formal security audit has occurred.
 
-The current release candidate is 0.1.0 (Initial Exploration). There is no separately maintained older release line yet. Tests and independent reviews provide bounded evidence; neither is a guarantee that every browser or future dependency version is safe.
+The current release is 0.1.0 (Initial Exploration). There is no separately maintained older release line yet. Tests and independent reviews provide bounded evidence; neither is a guarantee that every browser or future dependency version is safe.
 
 The optional local writing desk runs a session-protected Node server on loopback. It saves Markdown, immutable versions and requested exports locally. Those files and browser recovery are not encrypted. The tool does not isolate readable files from an agent or another program with access to the same environment. See [writing-desk instructions](docs/editor.md) for the portable workflow and confidential-writing boundary.
