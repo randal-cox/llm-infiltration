@@ -33,7 +33,7 @@ The present development/writing split is a concrete acceptance scenario. One art
 
 Keep ordinary writing uncluttered. A **Blocks** popup, patterned after the Equation dialog, should insert or edit structured titles, authors, affiliations, disclosures (including selected LLM-history records) and other boilerplate. Document templates assemble those blocks into letters or articles, including an APA-style layout. Standards conformance will need specific acceptance criteria; a template alone cannot certify compliance.
 
-Anonymization needs paired prose variants in addition to metadata removal. For example, an identified passage may say “Our recent study…” while the reviewer passage names the cited study neutrally. The author suggested a two-variant Markdown notation; its syntax and nesting rules remain undecided. Use structured editor assistance so authors do not have to hand-maintain delimiter-heavy source. A future LLM scan can suggest missing anonymity blocks only within explicitly shared text; author review controls the replacements. Keep work-recognition citation cues in editable source, while compiling reader citations from bibliographic metadata.
+Anonymization needs paired prose variants in addition to metadata removal. The writing desk now prototypes `{anonymous public:"Our" | review:"One"}` and permits an empty reviewer string for omissions. Randal prefers author-facing curly-brace tags rather than HTML-styled omission comments; equations retain `$` delimiters. Older omission markers remain readable for historical versions. Use structured editor assistance so authors do not have to hand-maintain delimiter-heavy source. A future LLM scan can suggest missing anonymity blocks only within explicitly shared text; author review controls the replacements. Keep work-recognition citation cues in editable source, while compiling reader citations from bibliographic metadata.
 
 ## Candidate design principles to assess in the PRD
 
@@ -46,3 +46,15 @@ Keep human interpretation, model criticism, identifier validation and source-bac
 ## Observations to carry forward from the current exercise
 
 Use actual runtime findings and tests, including recovery, stale preview/export states, conflicts, equation readability, citation panels, anonymized outputs, print/PDF fidelity and version diffs. Separate reusable Draft improvements from product-owned scientific/model judgments. Record implemented, tested, proposed and deferred work separately.
+
+## Figures and executable model examples
+
+Executable examples are a subtype of Draft's existing Figure block, such as `{figure js:contamination | ...}`, rather than an independent `{js_figure}` grammar. Image and computed figures share alt text, caption, provenance, alignment/width/wrap, stable labels, numbering and references. The computed subtype adds its registered renderer and named saved parameters so the author can see what changed. Randal selected saved settings per figure, updated explicitly, rather than inheriting another page's current controls. The contamination example is the first registered renderer and reuses the explorer's model. A general JavaScript-authoring interface remains a separate design discussion. Static publication/PDF output must preserve the exact resolved settings, seed and a reproducible picture.
+
+Draft needs a placement policy that can collect full figures at the end while optionally showing inline thumbnails. Hovering or focusing a Figure reference or its thumbnail previews the figure and complete legend; activating it navigates to the canonical full figure. Reference, thumbnail, preview and export must resolve the same stable figure ID and version. Provide a touch/keyboard equivalent to hover, and avoid independent thumbnail copies that drift after parameter changes. This is requested future Draft behavior, not a completed feature of the initial writing desk.
+
+## Revision and retention report
+
+Randal wants a later report comparing the initial assistant draft (colloquially “version 0”) with a selected current revision. Preserve a named baseline with source hashes and origin revision, independently of software version numbers. The first writing-desk snapshot is the bounded baseline available in this exercise; do not retrospectively claim it records every earlier drafting step.
+
+Show paragraph and word-level additions, removals and revisions, plus retained passages with author-supplied reasons where useful. Keep reported counts descriptive. A retained-passage rationale is an explicit human statement, not an explanation invented by the model; a percentage edited cannot by itself prove authorship or scientific checking. Carry the deliberately selected original baseline into an isolated writing copy without copying the whole private history. Exporting that eventual report is a separate disclosure decision, since unchanged passages, quoted diffs and rationales can reveal confidential material.

@@ -14,8 +14,11 @@ data/*.pdf
 # Local manuscript and editorial history never belong in public commits.
 letter.html
 letter.pdf
+letter-review.html
+letter-review.pdf
 manuscripts/letter.md
 manuscripts/history/
+manuscripts/baselines/
 manuscripts/workspace.json
 manuscripts/current.json
 manuscripts/materialized.json

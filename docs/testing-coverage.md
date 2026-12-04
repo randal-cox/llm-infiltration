@@ -6,7 +6,7 @@ The measured denominator is **only** `src/model.mjs` and `src/chart-ranges.mjs`.
 
 ## Recorded core measurement
 
-December 3, 2026; Node v26.13.1; 18 measured core tests passed. The complete suite now contains 43 tests, including the editor renderer, backend and portable package; those editor modules are not part of this coverage percentage. Re-run the command for current values after a relevant source or test change.
+December 3, 2026; Node v26.13.1; 18 measured core tests passed. The complete suite now contains 76 tests, including audience selection, Figures, the editor renderer, backend and portable package; those additional modules are not part of this coverage percentage. Re-run the command for current values after a relevant source or test change.
 
 | Production module | V8 lines | V8 branches | V8 functions |
 |---|---:|---:|---:|

@@ -41,6 +41,157 @@
     catch{recoveryCurrent=false;message('Browser recovery is unavailable. Use Save before closing.','warning');return false;}
   }
   function syncInputs(){for(const id of Object.keys(docs)){if(widgets[id])widgets[id].text=docs[id];else if($(`${id}-editor`))$(`${id}-editor`).value=docs[id];}}
+  let figureDialogNumber=0,figureNotice='';
+  function openFigure({host,source,widget,trigger},figures,audiences){
+    const {FIGURE_DEFAULTS,parseFigureBlocks,serializeFigureBlock,validateFigureSpec}=figures;
+    const {audienceBlocks,selectAudience}=audiences,original=widget.text,rawCaret=source.selectionStart,rawEnd=source.selectionEnd;
+    const wording=audienceBlocks(original);let context=null;
+    for(const block of wording)for(const audience of ['public','review']){const range=block.fields[audience];if(rawCaret>=range.start+1&&rawCaret<=range.end-1)context={audience,range,text:block.values[audience]};}
+    if((context&&(rawEnd<context.range.start+1||rawEnd>context.range.end-1))||(!context&&wording.some(block=>rawCaret>=block.start&&rawCaret<block.end)))throw new Error('Place the caret inside one public or reviewer wording field to edit its figure.');
+    function decodedOffset(index){let length=0;for(let i=context.range.start+1;i<Math.min(index,context.range.end-1);length++)i+=original[i]==='\\'?(original[i+1]==='u'?6:2):1;return Math.min(length,context.text.length);}
+    const working=context?context.text:original,caret=context?decodedOffset(rawCaret):rawCaret,insertion=context?decodedOffset(rawEnd):rawEnd;
+    const blocks=parseFigureBlocks(working),existing=blocks.find(block=>caret>=block.start&&caret<block.end);
+    const selected=['public','review'].flatMap(audience=>parseFigureBlocks(selectAudience(original,audience)));
+    const taken=new Set(selected.map(block=>block.spec.label));let next=1;
+    while(taken.has('fig:figure-'+next))next++;
+    const initial=existing?.spec||{...FIGURE_DEFAULTS,label:'fig:figure-'+next,settings:{...FIGURE_DEFAULTS.settings}};
+    const prefix='figure-dialog-'+(++figureDialogNumber),el=window.DraftForms.el,opener=trigger||document.activeElement;
+    const title=el('h2',{id:prefix+'-title',text:(existing?'Edit figure':'Insert a figure')+(context?' · '+(context.audience==='review'?'Reviewer wording':'Public wording'):'')});
+    const reset=el('button',{type:'button',class:'quiet',text:'↺',title:'Reset chart and parameters to defaults; keep the label and figure text','aria-label':'Reset figure settings'});
+    const labelInput=el('input',{id:prefix+'-label',type:'text',value:initial.label,spellcheck:'false',autocomplete:'off',maxlength:'68',placeholder:'fig:contrast',title:'A figure label, such as fig:contrast.'});
+    const sourceKind=el('select',{id:prefix+'-kind'},[el('option',{value:'js:contamination',text:'Simulator chart'}),el('option',{value:'image',text:'Embedded image'})]);
+    sourceKind.value=initial.renderer==='image'?'image':'js:contamination';
+    const chartInput=el('select',{id:prefix+'-chart'});
+    const charts={difference:'Group difference',pvalue:'Two-sided p-value',positive:'Significant result: men > women',negative:'Significant result: women > men'};
+    for(const [value,label] of Object.entries(charts))chartInput.append(el('option',{value,text:label}));
+    chartInput.value=initial.chart||FIGURE_DEFAULTS.chart;
+    const field=(label,input)=>el('div',{class:'jsfig-field'},[el('label',{for:input.id,text:label}),input]);
+    const commonNames=['alt','caption','credit','licence','source','align','width','wrap'];
+    const common=Object.fromEntries(commonNames.map(name=>[name,initial[name]??FIGURE_DEFAULTS[name]]));
+    if(!existing&&!common.alt)common.alt='Group difference across infiltration levels, with and without screening.';
+    const stock=window.DraftForms.components.figure;
+    if(!stock)throw new Error('Figure controls could not open. Reload the writing desk and try again.');
+    const altHost=el('div',{class:'jsfig-main-fields'}),provenanceHost=el('div',{class:'jsfig-provenance'});
+    const fields=stock.fields.filter(spec=>commonNames.includes(spec.name));
+    window.DraftForms.drawForm({fields:fields.filter(spec=>['alt','caption'].includes(spec.name)).map(spec=>spec.name==='alt'?{...spec,label:'Alt text',required:false}:spec)},altHost,common,draw);
+    window.DraftForms.drawForm({fields:fields.filter(spec=>!['alt','caption'].includes(spec.name)).map(spec=>({...spec,label:{credit:'Credit',licence:'Licence',source:'Source'}[spec.name]||spec.label}))},provenanceHost,common,draw);
+    const provenanceInputs=provenanceHost.querySelectorAll('input[type="text"]');
+    for(const select of provenanceHost.querySelectorAll('select'))select.querySelector('option[value=""]')?.remove();
+    ['Who created the figure.','The licence or permission covering the figure, such as CC BY 4.0.','Where the figure came from: a web address or a collection.'].forEach((help,index)=>{if(provenanceInputs[index])provenanceInputs[index].title=help;});
+    const [altInput,captionInput]=altHost.querySelectorAll('input');captionInput.maxLength=2000;
+    altInput.title='Describe the figure for a reader who cannot see it. Leave empty for a decorative image.';
+    const imageFile=el('input',{id:prefix+'-file',type:'file',accept:'image/png,image/jpeg',title:'Choose a PNG or JPEG to embed in the document.'});
+    const imageData=el('textarea',{id:prefix+'-data',rows:'2',spellcheck:'false',autocomplete:'off'});imageData.value=initial.renderer==='image'?initial.src:'';
+    const imagePreview=el('img',{class:'jsfig-image-preview',alt:common.alt||'',hidden:true});
+    const imageControls=el('section',{class:'jsfig-image-controls'},[field('Image (PNG or JPEG)',imageFile),imagePreview,el('details',{},[el('summary',{text:'Image data'}),field('Embedded image data URI',imageData)])]);
+    const definitions={
+      b0:['Human men (r_b0)','Probability of choosing physical infidelity in human records labeled as men.'],
+      b1:['Human women (r_b1)','The same probability in human records labeled as women.'],
+      e0:['Exogenous men (r_e0)','Probability of that response in exogenous records labeled as men.'],
+      e1:['Exogenous women (r_e1)','The same probability in exogenous records labeled as women.'],
+      de:['Exogenous detected (d_e)','Fraction of exogenous records removed by screening.'],
+      db:['Human retained (d_b)','Fraction of human records retained after screening.'],
+      N:['Incoming records (N)','Fixed total number of incoming records, before screening.'],
+      share:['Men in incoming sample','Fraction of incoming records labeled as men. Both groups must contain records.'],
+      alpha:['Significance (α)','Threshold used to count significant results.'],
+      reps:['Samples per point','Monte Carlo samples at each infiltration level.'],
+      seed:['Random seed','Unsigned 32-bit seed used to reproduce the figure.'],
+      f:['Guide infiltration level','Fraction marked by the vertical guide; the chart still sweeps the full infiltration range.']
+    },inputs={},grid=el('div',{class:'jsfig-grid'});
+    const groups=[['Response probabilities',['b0','b1','e0','e1']],['Screening and sample',['de','db','N','share']],['Inference',['alpha','reps','seed','f']]];
+    for(const [label,keys] of groups){
+      const section=el('fieldset',{},[el('legend',{text:label})]);
+      for(const key of keys){
+        const value=initial.settings?.[key]??FIGURE_DEFAULTS.settings[key];if(value===undefined)continue;
+        const [name,help]=definitions[key];let input;
+        if(key==='alpha'){
+          input=el('select',{id:prefix+'-'+key,title:help});
+          for(const threshold of [.001,.01,.05,.1])input.append(el('option',{value:String(threshold),text:String(threshold)}));
+          input.value=String(value);
+        }else input=el('input',{id:prefix+'-'+key,type:'number',value:String(value),step:['N','reps','seed'].includes(key)?'1':'any',title:help});
+        inputs[key]=input;section.append(field(name,input));
+      }
+      grid.append(section);
+    }
+    const changes=el('div',{class:'jsfig-changes'});
+    const parameters=el('section',{class:'jsfig-parameters'},[el('h3',{text:'Simulator settings'}),field('Chart',chartInput),el('p',{class:'hint',text:'Rates and fractions range from 0 to 1.'}),grid,el('h3',{text:'Changes from defaults'}),changes]);
+    const problem=el('p',{class:'error',role:'alert',hidden:true}),code=el('pre',{class:'jsfig-code'});
+    const apply=el('button',{type:'submit',text:'Apply',title:'Apply this figure to the draft'}),cancel=el('button',{type:'button',class:'quiet',text:'Cancel',title:'Leave the writing unchanged'});
+    const form=el('form',{novalidate:true},[
+      el('div',{class:'dialog-heading'},[title,reset]),
+      el('div',{class:'jsfig-identity'},[field('Figure source',sourceKind),field('Label',labelInput)]),
+      imageControls,altHost,
+      el('details',{class:'jsfig-details'},[el('summary',{text:'Provenance and layout'}),provenanceHost]),
+      parameters,problem,el('details',{class:'jsfig-markdown'},[el('summary',{text:'Markdown'}),code]),
+      el('div',{class:'dialog-actions'},[cancel,apply])
+    ]);
+    const dialog=el('dialog',{class:'di-dialog figure-dialog js-figure-dialog','aria-labelledby':title.id},[form]);host.append(dialog);
+    for(const input of form.querySelectorAll('input[type="text"],textarea')){input.spellcheck=false;for(const name of ['autocomplete','autocorrect','autocapitalize'])input.setAttribute(name,'off');}
+    function read(){
+      const candidate={src:sourceKind.value==='image'?imageData.value:'js:contamination',label:labelInput.value,...common,caption:captionInput.value};
+      if(sourceKind.value!=='image'){
+        candidate.chart=chartInput.value;candidate.settings={};
+        for(const [key,input] of Object.entries(inputs)){
+          if(!input.value.trim()||!Number.isFinite(Number(input.value)))throw new Error('Enter a number for '+definitions[key][0]+'.');
+          candidate.settings[key]=Number(input.value);
+        }
+      }
+      return validateFigureSpec(candidate);
+    }
+    function candidateText(spec){
+      const marker=serializeFigureBlock(spec);
+      let changed;
+      if(existing)changed=working.slice(0,existing.start)+marker+working.slice(existing.end);
+      else{const before=working.slice(0,insertion),after=working.slice(insertion);changed=before+(before&&!before.endsWith('\n\n')?(before.endsWith('\n')?'\n':'\n\n'):'')+marker+(after&&!after.startsWith('\n\n')?(after.startsWith('\n')?'\n':'\n\n'):'')+after;}
+      return context?original.slice(0,context.range.start)+JSON.stringify(changed)+original.slice(context.range.end):changed;
+    }
+    function validateCandidate(text){for(const audience of ['public','review'])parseFigureBlocks(selectAudience(text,audience));}
+    function showError(text){if(problem.textContent!==text)problem.textContent=text;problem.hidden=false;}
+    function draw(){
+      const image=sourceKind.value==='image';parameters.hidden=image;imageControls.hidden=!image;reset.hidden=image;
+      try{
+        const spec=read();validateCandidate(candidateText(spec));code.textContent=serializeFigureBlock(spec);code.hidden=false;problem.hidden=true;problem.textContent='';apply.disabled=false;
+        imagePreview.hidden=!image;if(image){imagePreview.src=spec.src;imagePreview.alt=spec.alt||'';}else imagePreview.removeAttribute('src');
+        const rows=[];
+        if(!image){
+          if(spec.chart!==FIGURE_DEFAULTS.chart)rows.push(['Chart',charts[FIGURE_DEFAULTS.chart],charts[spec.chart]]);
+          for(const [key,value] of Object.entries(spec.settings))if(value!==FIGURE_DEFAULTS.settings[key])rows.push([definitions[key]?.[0]||key,String(FIGURE_DEFAULTS.settings[key]),String(value)]);
+        }
+        if(!rows.length)changes.replaceChildren(el('p',{class:'hint',text:'Default settings.'}));
+        else{
+          const table=el('table',{},[el('thead',{},[el('tr',{},['Setting','Default','Figure'].map(text=>el('th',{scope:'col',text})))])]),body=el('tbody');
+          for(const row of rows)body.append(el('tr',{},row.map((text,index)=>el(index?'td':'th',{...(index?{}:{scope:'row'}),text}))));
+          table.append(body);changes.replaceChildren(table);
+        }
+      }catch(error){showError(error.message);code.hidden=true;code.textContent='';apply.disabled=true;changes.replaceChildren();imagePreview.hidden=true;imagePreview.removeAttribute('src');}
+    }
+    const close=()=>{dialog.close();dialog.remove();if(opener?.isConnected)opener.focus();else source.focus();};
+    form.addEventListener('input',draw);form.addEventListener('change',draw);cancel.addEventListener('click',close);
+    sourceKind.addEventListener('change',()=>{if(sourceKind.value==='image'&&common.alt===FIGURE_DEFAULTS.alt){common.alt='';altInput.value='';}else if(sourceKind.value!=='image'&&!common.alt){common.alt=FIGURE_DEFAULTS.alt;altInput.value=common.alt;}draw();});
+    dialog.addEventListener('cancel',event=>{event.preventDefault();close();});
+    reset.addEventListener('click',()=>{chartInput.value=FIGURE_DEFAULTS.chart;for(const [key,input] of Object.entries(inputs))input.value=String(FIGURE_DEFAULTS.settings[key]);draw();});
+    imageFile.addEventListener('change',event=>{
+      event.stopPropagation();
+      const file=imageFile.files?.[0];if(!file)return;
+      imageData.value='';draw();
+      if(!['image/png','image/jpeg'].includes(file.type)){showError('Choose a PNG or JPEG image.');return;}
+      if(file.size>300000){showError('This image is too large. Choose a smaller PNG or JPEG.');return;}
+      const reader=new FileReader();reader.onload=()=>{imageData.value=String(reader.result);draw();};reader.onerror=()=>showError('The image could not be read. Choose it again.');reader.readAsDataURL(file);
+    });
+    form.addEventListener('submit',event=>{
+      event.preventDefault();
+      try{
+        if(widget.text!==original)throw new Error('The writing changed while this dialog was open. Cancel and reopen the figure.');
+        const spec=read(),nextText=candidateText(spec);validateCandidate(nextText);
+        const start=context?context.range.start:existing?existing.start:insertion,end=context?context.range.end:existing?existing.end:start,before=original.slice(0,start),after=original.slice(end);
+        const replacement=nextText.slice(before.length,nextText.length-after.length);
+        dialog.close();dialog.remove();source.focus();source.setSelectionRange(start,end);
+        if(!document.execCommand('insertText',false,replacement)){source.setRangeText(replacement,start,end,'end');source.dispatchEvent(new Event('input',{bubbles:true}));}
+        const live=host.querySelector('.di-sr[role=status]');if(live)live.textContent='Figure '+(existing?'updated.':'inserted.');
+      }catch(error){showError(error.message);}
+    });
+    draw();dialog.showModal();labelInput.focus();
+  }
   async function mountWriting(){
     const [{mountEditor},{openEquation},katexModule,referenceResponse]=await Promise.all([import('/vendor/draft-editor/src/editor/editor.js'),import('/vendor/draft-editor/equation-addon/src/editor/equation.js'),import('/vendor/katex/katex.mjs'),json('/api/references')]);
     const cache=referenceResponse.cache||referenceResponse;
@@ -66,6 +217,8 @@
         for(const key of dialog.querySelectorAll('button[data-snippet]')){const face=key.textContent.trim(),name=key.getAttribute('aria-label')||'';if(!name.includes(face))key.setAttribute('aria-label',face+' — '+name);}
       });
       host.querySelector('.di-toolbar').append(button);
+      const figureButton=document.createElement('button');figureButton.type='button';figureButton.textContent='Figure';figureButton.title='Insert or edit a figure at the caret';
+      figureButton.addEventListener('click',async()=>{figureButton.disabled=true;const fail=text=>{figureNotice=text;message(text);};try{let figures,audiences;try{[figures,audiences]=await Promise.all([import('/src/js-figure.mjs'),import('/src/audience-text.mjs')]);}catch{fail('Figure controls could not open. Reload the writing desk and try again.');return;}openFigure({host,source,widget,trigger:figureButton},figures,audiences);if(figureNotice&&$('message').textContent===figureNotice)message();figureNotice='';}catch(error){fail(error.message);}finally{figureButton.disabled=false;}});host.querySelector('.di-toolbar').append(figureButton);
     }
   }
   function countWords(){const text=docs[active].trim();const count=text?text.split(/\s+/u).length:0;$('word-count').textContent=`${count.toLocaleString()} ${count===1?'word':'words'}`;}
@@ -211,14 +364,14 @@
     $('restore-version').disabled=true;
     try{saved=await json('/api/restore',{method:'POST',body:JSON.stringify({baseRevision:saved.revision,revision:target})});Object.assign(docs,saved.documents);syncInputs();rememberDraft();countWords();$('versions-dialog').close();saveError='';message();render();}catch(error){if(error.status===409){conflict=true;$('versions-dialog').close();render();}else{$('versions-error').textContent=error.message;$('versions-error').hidden=false;$('restore-version').disabled=false;}}
   });
-  const exportDescriptions={bundle:'Letter HTML, the reviewer simulator as simulation.html, and a build receipt. Download Markdown separately.',letter:'The standalone letter, with equations and citations.',pdf:'A PDF of the letter, with equations and citations.',reviewer:'The standalone reviewer simulator as simulation.html, with direct author identifiers removed.',simulator:'The full standalone simulator as simulator.html, including public attribution.','letter-md':'Editable Markdown for the letter.','model-md':'Editable Markdown for model and assumptions.',markdown:'Both Markdown writings in one ZIP file.'};
+  const exportDescriptions={bundle:'Letter HTML, the reviewer simulator as simulation.html, and a build receipt. Download Markdown separately.',letter:'The standalone letter, with equations and citations.',pdf:'A PDF of the letter, with equations and citations.','reviewer-letter':'Uses the reviewer wording from each pair and omits sections marked for removal. Check before submission.','reviewer-pdf':'Uses the reviewer wording from each pair and omits sections marked for removal. Check before submission.',reviewer:'The standalone reviewer simulator as simulation.html, with direct author identifiers removed.',simulator:'The full standalone simulator as simulator.html, including public attribution.','letter-md':'Editable Markdown for the letter.','model-md':'Editable Markdown for model and assumptions.',markdown:'Both Markdown writings in one ZIP file.'};
   const htmlKind=kind=>!['letter-md','model-md','markdown'].includes(kind);
   function updateExport(){
     const kind=$('export-kind').value;$('export-description').textContent=exportDescriptions[kind];
-    const pdfAvailable=!!saved?.pdf?.available,pdfOption=$('export-kind').querySelector('[value="pdf"]');pdfOption.disabled=!pdfAvailable;pdfOption.title=pdfAvailable?'Download a PDF of the letter':saved?.pdf?.reason||'Use Print / PDF to save a PDF in your browser.';
-    const blocked=!ready||dirty()||!!flight||conflict||(kind==='pdf'&&!pdfAvailable)||(htmlKind(kind)&&(!saved.preview||saved.preview.stale||saved.preview.error));
+    const pdfAvailable=!!saved?.pdf?.available;for(const pdfOption of $('export-kind').querySelectorAll('[value="pdf"],[value="reviewer-pdf"]')){pdfOption.disabled=!pdfAvailable;pdfOption.title=pdfAvailable?'Download a PDF of the letter':saved?.pdf?.reason||'Use Print / PDF to save a PDF in your browser.';}
+    const blocked=!ready||dirty()||!!flight||conflict||(['pdf','reviewer-pdf'].includes(kind)&&!pdfAvailable)||(htmlKind(kind)&&(!saved.preview||saved.preview.stale||saved.preview.error));
     $('download-export').disabled=blocked;
-    if(ready&&htmlKind(kind)&&(saved.preview?.stale||saved.preview?.error)){$('export-error').textContent='Correct the writing errors before exporting HTML. Markdown remains available.';$('export-error').hidden=false;}
+    if(ready&&htmlKind(kind)&&(saved.preview?.stale||saved.preview?.error)){$('export-error').textContent='Correct the writing errors before exporting this format. Markdown remains available.';$('export-error').hidden=false;}
     else if(!$('export-dialog').open)$('export-error').hidden=true;
   }
   $('print').addEventListener('click',()=>{
@@ -230,7 +383,7 @@
   $('download-export').addEventListener('click',async()=>{
     if(dirty()||flight)return;
     const kind=$('export-kind').value,revision=saved.revision;$('download-export').disabled=true;
-    try{const response=await api(`/api/export?kind=${encodeURIComponent(kind)}&revision=${encodeURIComponent(revision)}`);const disposition=response.headers.get('Content-Disposition')||'';const name=disposition.match(/filename="([^"]+)"/)?.[1]||({bundle:'publication.zip',letter:'letter.html',pdf:'letter.pdf',reviewer:'simulation.html',simulator:'simulator.html','letter-md':'letter.md','model-md':'model.md',markdown:'writings.zip'}[kind]);download(name,await response.blob());lastExport={revision,kind};try{localStorage.setItem(exportKey(),JSON.stringify(lastExport));}catch{}$('export-dialog').close();render();}catch(error){$('export-error').textContent=error.message;$('export-error').hidden=false;updateExport();}
+    try{const response=await api(`/api/export?kind=${encodeURIComponent(kind)}&revision=${encodeURIComponent(revision)}`);const disposition=response.headers.get('Content-Disposition')||'';const name=disposition.match(/filename="([^"]+)"/)?.[1]||({bundle:'publication.zip',letter:'letter.html',pdf:'letter.pdf','reviewer-letter':'letter-review.html','reviewer-pdf':'letter-review.pdf',reviewer:'simulation.html',simulator:'simulator.html','letter-md':'letter.md','model-md':'model.md',markdown:'writings.zip'}[kind]);download(name,await response.blob());lastExport={revision,kind};try{localStorage.setItem(exportKey(),JSON.stringify(lastExport));}catch{}$('export-dialog').close();render();}catch(error){$('export-error').textContent=kind==='reviewer-pdf'&&error.status===503?'Reviewer PDF could not be created. Download Reviewer letter (.html) and print that copy.':error.message;$('export-error').hidden=false;updateExport();}
   });
   (async()=>{
     try{

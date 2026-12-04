@@ -49,3 +49,15 @@ test('work cues aid Markdown recognition without replacing resolved bibliographi
   assert.ok(!article.includes('cue:'));
   assert.ok(article.includes('Can LLMs take psychological surveys?'));
 });
+
+test('one manuscript produces public and reviewer wording with omissions and third-party references',async()=>{
+  const letter='# {anonymous public:"Our exploration" | review:"An exploration"}\n\n<!-- reviewer:omit:start -->BYLINE_FIXTURE<!-- reviewer:omit:end -->\n\n{anonymous public:"Our study" | review:"The study by Cox and Sagarin"} motivates this example. {cite doi:10.1007/s10508-026-03580-5 | cue:"Cox & Sagarin, 2026"}\n\n{anonymous public:"Available at [GitHub](https://github.com/randal-cox/llm-infiltration)." | review:"The simulator accompanies this submission."}\n\n{cite endnote}';
+  const model='# Model\n\n{anonymous public:"PUBLIC_MODEL_AVAILABILITY" | review:"REVIEW_MODEL_AVAILABILITY"}';
+  const out=await renderDocuments({letter,model});
+  assert.match(out.letterHTML,/<title>Our exploration<\/title>/);assert.ok(out.letterHTML.includes('BYLINE_FIXTURE'));assert.ok(out.letterHTML.includes('https://github.com/randal-cox/llm-infiltration'));
+  assert.match(out.reviewerLetterHTML,/<title>An exploration<\/title>/);assert.ok(!out.reviewerLetterHTML.includes('BYLINE_FIXTURE'));assert.ok(!out.reviewerLetterHTML.includes('https://github.com/randal-cox/llm-infiltration'));assert.ok(out.reviewerLetterHTML.includes('The study by Cox and Sagarin'));assert.ok(out.reviewerLetterHTML.includes('03580-5'));
+  assert.match(out.reviewerLetterHTML,/href="simulation\.html"/);assert.ok(!out.reviewerLetterHTML.includes('href="simulator.html"'));
+  assert.ok(out.simulatorHTML.includes('PUBLIC_MODEL_AVAILABILITY'));assert.ok(!out.simulatorHTML.includes('REVIEW_MODEL_AVAILABILITY'));assert.ok(out.reviewerHTML.includes('REVIEW_MODEL_AVAILABILITY'));assert.ok(!out.reviewerHTML.includes('PUBLIC_MODEL_AVAILABILITY'));
+  for(const html of [out.letterHTML,out.reviewerLetterHTML,out.simulatorHTML,out.reviewerHTML])assert.ok(!html.includes('{anonymous'));
+  await assert.rejects(renderDocuments({letter:'# Letter\n\n{anonymous public:"Only one variant"}',model:'# Model'}),/Audience wording/);
+});

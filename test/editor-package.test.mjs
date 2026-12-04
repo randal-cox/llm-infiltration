@@ -20,6 +20,16 @@ test('portable package uses an allowlist, generic defaults and complete dependen
  assert.ok(!Object.values(files).some(value=>String(value).includes('EXPLICIT_CURRENT_FIXTURE')));
 });
 
+test('selected original baseline is explicit, hash checked and separate from version history',async()=>{
+ const documents={'initial-assistant-letter.md':'Original public fixture','initial-assistant-model.md':'Original model fixture'},digest=value=>createHash('sha256').update(value).digest('hex');
+ const manifest={schema:'contamination.manuscript-baseline.v1',label:'Initial assistant draft',originRevision:1,files:Object.fromEntries(Object.entries(documents).map(([name,text])=>[name,{sha256:digest(text)}]))};
+ const plain=await portableFiles();assert.ok(!Object.keys(plain).some(name=>name.includes('/baselines/')));
+ const selected=await portableFiles({baseline:{manifest,documents}});
+ assert.equal(selected['manuscripts/baselines/initial-assistant-letter.md'],documents['initial-assistant-letter.md']);
+ assert.ok(!Object.keys(selected).some(name=>name.includes('/history/')));
+ await assert.rejects(portableFiles({baseline:{manifest,documents:{...documents,'initial-assistant-letter.md':'Changed'}}}),/integrity/);
+});
+
 test('extracted portable package runs and exports without node_modules or the checkout',async t=>{
  const directory=await fs.mkdtemp(path.join(os.tmpdir(),'writing-desk-portable-test-'));t.after(()=>fs.rm(directory,{recursive:true,force:true}));
  const files=await portableFiles();

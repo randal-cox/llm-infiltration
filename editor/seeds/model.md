@@ -38,4 +38,4 @@ A sample with no retained records in either group cannot be tested. Such samples
 ### The Buss illustration
 
 
-The defaults use human rates .60 and .17 and total $N=202$ from Buss et al. {cite doi:10.1111/j.1467-9280.1992.tb00038.x}. Equal group allocation—101 men and 101 women—is a planning assumption<!-- reviewer:omit:start -->, also used by Cox and Sagarin {cite doi:10.1007/s10508-026-03580-5}<!-- reviewer:omit:end -->, rather than a reported group split from Buss. The exogenous presets and detector settings are hypothetical, not empirical estimates of a particular LLM or detector.
+The defaults use human rates .60 and .17 and total $N=202$ from Buss et al. {cite doi:10.1111/j.1467-9280.1992.tb00038.x}. Equal group allocation—101 men and 101 women—is a planning assumption{anonymous public:", also used by Cox and Sagarin {cite doi:10.1007/s10508-026-03580-5 | cue:\"Cox & Sagarin, 2026\"}" | review:""}, rather than a reported group split from Buss. The exogenous presets and detector settings are hypothetical, not empirical estimates of a particular LLM or detector.

@@ -5,8 +5,9 @@ Run `npm run browsers:install` once, then `npm run check`. Browser downloads and
 | Command | Scope |
 |---|---|
 | `npm run check:core` | Generated-file freshness, unit/packaging assertions, measured core coverage gates and exact-reference freshness |
-| `npm run test:matrix` | Simulator UI/export/offline/hosted suite, equation geometry, accessibility and the local writing-desk workflow in Chromium, Firefox and WebKit |
+| `npm run test:matrix` | Simulator UI/export/offline/hosted suite, equation geometry, accessibility, writing-desk workflow and saved-Figure workflow in Chromium, Firefox and WebKit |
 | `npm run test:editor` | Writing desk: explicit saves, browser recovery, conflicts, diffs, widgets, protected previews, exports, axe and four widths; uses public fixtures |
+| `BROWSER_ENGINE=chromium node test/editor-figure-browser.mjs` | Shared image/computed Figures, exact parameters, worker parity, audience edits, reviewer exports, axe and four widths; equivalent for firefox/webkit; uses synthetic fixtures |
 | `BROWSER_ENGINE=firefox npm run test:matrix` | Select one engine; equivalent for chromium/webkit |
 | `npm run test:touch` | Phone/tablet touch profiles in Chromium and WebKit, trusted taps, slider drag and Chromium two-finger chart zoom |
 | `npm run test:coverage` | [Core measurement and denominator](testing-coverage.md) |

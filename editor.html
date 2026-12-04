@@ -43,13 +43,14 @@
 <dialog id="export-dialog" aria-labelledby="export-heading">
   <div class="dialog-heading"><h2 id="export-heading">Export writings</h2><button type="button" class="quiet close-dialog" data-close="export-dialog" title="Close exports">Close</button></div>
   <label for="export-kind">Format</label>
-  <select id="export-kind"><optgroup label="Publication"><option value="bundle">Publication bundle (.zip)</option><option value="letter">Letter (.html)</option><option value="pdf">Letter (.pdf)</option><option value="reviewer">Reviewer simulator (.html)</option></optgroup><optgroup label="Markdown"><option value="letter-md">Letter (.md)</option><option value="model-md">Model &amp; assumptions (.md)</option><option value="markdown">Both writings (.zip)</option></optgroup><optgroup label="Other"><option value="simulator">Full simulator (.html)</option></optgroup></select>
+  <select id="export-kind"><optgroup label="Publication"><option value="bundle">Publication bundle (.zip)</option><option value="letter">Letter (.html)</option><option value="pdf">Letter (.pdf)</option><option value="reviewer-letter">Reviewer letter (.html)</option><option value="reviewer-pdf">Reviewer letter (.pdf)</option><option value="reviewer">Reviewer simulator (.html)</option></optgroup><optgroup label="Markdown"><option value="letter-md">Letter (.md)</option><option value="model-md">Model &amp; assumptions (.md)</option><option value="markdown">Both writings (.zip)</option></optgroup><optgroup label="Other"><option value="simulator">Full simulator (.html)</option></optgroup></select>
   <p id="export-description" class="hint"></p><p id="export-error" class="error" role="status" hidden></p>
   <div class="dialog-actions"><button id="download-export" type="button">Download</button></div>
 </dialog>
 <script id="editor-config" type="application/json">__EDITOR_CONFIG__</script>
 <script src="/vendor/draft-editor/src/editor/forms.js" defer></script>
 <script src="/vendor/draft-editor/src/blocks/citation.js" defer></script>
+<script src="/vendor/draft-editor/src/blocks/figure.js" defer></script>
 <script src="/app.js" defer></script>
 </body>
 </html>

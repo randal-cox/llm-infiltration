@@ -126,7 +126,11 @@ export async function startEditor(options={}){
         if(!sameSecret(url.searchParams.get('token'),previewToken))throw new EditorError(403,'This preview link has expired. Reload the editor.');
         const revision=revisionNumber(url.searchParams.get('revision')),result=await prepare(revision);
         if(!result.valid)throw new EditorError(409,'This version has no current preview.');
-        const html=result.rendered[preview[1]==='letter'?'letterHTML':preview[1]==='model'?'modelHTML':'simulatorHTML'];
+        const audience=url.searchParams.get('audience')||'public';
+        if(audience!=='public'&&audience!=='review')throw new EditorError(400,'Choose the public or review audience.');
+        if(audience==='review'&&preview[1]!=='letter')throw new EditorError(400,'Reviewer wording preview is available for the letter.');
+        const html=result.rendered[preview[1]==='letter'?(audience==='review'?'reviewerLetterHTML':'letterHTML'):preview[1]==='model'?'modelHTML':'simulatorHTML'];
+        if(typeof html!=='string')throw new EditorError(409,'This reviewer preview is unavailable. Reload the editor.');
         send(response,200,previewDocument(html,preview[1]),'text/html; charset=utf-8',{'Content-Security-Policy':previewPolicy});return;
       }
       if(url.pathname.startsWith('/api/')){
@@ -162,13 +166,20 @@ export async function startEditor(options={}){
           const prepared=await prepare(revision);
           if(!prepared.valid)throw new EditorError(409,'Fix the preview errors before exporting HTML. Markdown can still be saved.');
           const {rendered}=prepared;
-          if(kind==='pdf'){
-            if(!pdf.available)throw new EditorError(503,'Direct PDF is unavailable. Use Print / Save as PDF.');
-            let bytes;try{bytes=await pdfProvider.create(rendered.letterHTML);}catch{throw new EditorError(503,'Direct PDF could not be created. Use Print / Save as PDF.');}
-            if(!Buffer.isBuffer(bytes)||bytes.length<5||bytes.subarray(0,5).toString()!=='%PDF-')throw new EditorError(503,'Direct PDF could not be created. Use Print / Save as PDF.');
-            attach(response,'letter.pdf',bytes,'application/pdf');return;
+          if(kind==='pdf'||kind==='reviewer-pdf'){
+            const fallback=kind==='reviewer-pdf'?'Download Reviewer letter (.html) and print that copy.':'Use Print / Save as PDF.';
+            if(!pdf.available)throw new EditorError(503,'Direct PDF is unavailable. '+fallback);
+            const html=kind==='reviewer-pdf'?rendered.reviewerLetterHTML:rendered.letterHTML;
+            if(typeof html!=='string')throw new EditorError(409,'This reviewer copy is unavailable. Reload the editor.');
+            let bytes;try{bytes=await pdfProvider.create(html);}catch{throw new EditorError(503,'Direct PDF could not be created. '+fallback);}
+            if(!Buffer.isBuffer(bytes)||bytes.length<5||bytes.subarray(0,5).toString()!=='%PDF-')throw new EditorError(503,'Direct PDF could not be created. '+fallback);
+            attach(response,kind==='reviewer-pdf'?'letter-review.pdf':'letter.pdf',bytes,'application/pdf');return;
           }
           if(kind==='letter'){attach(response,'letter.html',rendered.letterHTML,'text/html; charset=utf-8');return;}
+          if(kind==='reviewer-letter'){
+            if(typeof rendered.reviewerLetterHTML!=='string')throw new EditorError(409,'This reviewer copy is unavailable. Reload the editor.');
+            attach(response,'letter-review.html',rendered.reviewerLetterHTML,'text/html; charset=utf-8');return;
+          }
           if(kind==='simulator'){attach(response,'simulator.html',rendered.simulatorHTML,'text/html; charset=utf-8');return;}
           if(kind==='reviewer'){attach(response,'simulation.html',rendered.reviewerHTML,'text/html; charset=utf-8');return;}
           if(kind==='bundle'){
@@ -186,6 +197,8 @@ export async function startEditor(options={}){
         if(!index.includes('__EDITOR_CONFIG__'))throw new EditorError(500,'The editor page is incomplete.');
         send(response,200,index.replace('__EDITOR_CONFIG__',()=>jsonSafe({token,previewToken,workspaceId:store.workspaceId})),'text/html; charset=utf-8');return;
       }
+      const scientificModules=new Set(['/src/js-figure.mjs','/src/model.mjs','/src/chart-ranges.mjs','/src/audience-text.mjs']);
+      if(scientificModules.has(url.pathname)){send(response,200,await fs.readFile(path.join(root,url.pathname.slice(1))),'text/javascript; charset=utf-8');return;}
       const staticFiles={'/diff.mjs':['diff.mjs','text/javascript; charset=utf-8'],'/app.js':['app.js','text/javascript; charset=utf-8'],'/styles.css':['styles.css','text/css; charset=utf-8']};
       if(staticFiles[url.pathname]){const [filename,type]=staticFiles[url.pathname];send(response,200,await fs.readFile(path.join(assets,filename)),type);return;}
       if(vendorAssets.has(url.pathname)){

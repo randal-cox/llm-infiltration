@@ -39,9 +39,11 @@ The public branch's `openEquation(editorBridge, {katex})` accepts `el`, `root`, 
 
 Inspection found no automatic fetch, upload, telemetry or AI call in the selected core/forms/Citation modules. With `storageKey: null`, upstream storage getters and setters return before accessing localStorage, and its change handler returns before scheduling draft writes. The host still needs to test actual network behavior and control its own save paths.
 
-Upstream's source textarea defaults to `spellcheck=true`; the host disables spellcheck, autocorrect and autocomplete after mount. This does not control independent operating-system writing services. The Figure widget supports browser-local uploads, so it must not be enabled under a claim of portable saved assets until the host has an asset-persistence contract. Import lookups are optional callbacks and are not enabled in this offline workflow.
+Upstream's source textarea defaults to `spellcheck=true`; the host disables spellcheck, autocorrect and autocomplete after mount. This does not control independent operating-system writing services. The Figure widget supports browser-local uploads, which alone do not establish portable saved assets. The writing desk now supplies that host contract by embedding PNG/JPEG bytes in saved Markdown, and uses the published Figure fields for both images and registered simulator charts. Its dialog adapter and compiler remain local code; the vendored Draft modules are unchanged. Import lookups are optional callbacks and are not enabled in this offline workflow.
 
 ## What is absent
+
+The bounded local additions and proposed upstream contracts are collected in [Draft feature requests](draft-feature-request.md). That document is ready for discussion; it is not evidence of a submitted or accepted upstream change.
 
 There is no published Draft readable-diff or history widget in these inspected versions. [History with readable diffs and Restore](https://github.com/randal-cox/draft.inator/blob/71c657597c569b14178ff5b62b241781aa06785d/docs/roadmap.md) is an unchecked roadmap item. The writing desk's immutable revisions, conflict protection, restoration and comparison view therefore remain host-owned; this is useful experience for a future Draft adapter, not an existing Draft capability.
 

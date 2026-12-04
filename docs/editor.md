@@ -28,27 +28,48 @@ Exports are:
 
 - Markdown: both sources, or either source separately.
 - Letter HTML and PDF: the authored manuscript. **Print / PDF** uses the browser print dialog; direct PDF download requires an existing local Chrome/Chromium executable. `WRITING_DESK_CHROMIUM` can supply its path.
+- Reviewer letter HTML/PDF: the same source with reviewer wording selected and omitted passages removed. Ordinary third-party references remain. If direct reviewer PDF fails, download the reviewer HTML and print that copy. The top-level Print action uses the authored letter.
 - Simulator HTML: the public standalone explorer with the saved model disclosure.
 - Reviewer simulator: the same simulator compiled without known direct author identifiers and explicitly omitted source regions, downloaded as `simulation.html`.
 - Submission files: `letter.html`, `simulation.html` and a receipt with source/artifact hashes. It excludes raw Markdown and revision history. The letter is an authored manuscript, not an automatically anonymized manuscript.
 
 `npm run build` compiles the local letter and both simulator variants from saved Markdown. `npm run build:public` and CI never read the local letter; they compile the simulator using its public model source and a generic letter fixture. Neither saving, building nor exporting publishes anything.
 
-For omission-only anonymity control, use exact nonnested markers:
+For paired wording, use a curly-brace tag with two quoted Markdown strings:
 
 ```text
-<!-- reviewer:omit:start -->
-Identifying simulator prose omitted from the reviewer copy.
-<!-- reviewer:omit:end -->
+{anonymous public:"Our" | review:"One"} recent study…
+{anonymous public:"Available on [GitHub](https://example.org/)." | review:"Supplied with the supplementary material."}
+{anonymous public:"Author names and affiliations" | review:""}
 ```
 
-Reversed, nested, malformed or unmatched markers block compilation. This is not semantic anonymization: authors still need to review indirect self-identification. Paired identified/anonymous prose and structured author/disclosure blocks are proposed future features, not implemented notation.
+An empty review string omits that passage. Both fields are required, strings use JSON quoting, and nested audience tags are rejected. Code examples remain literal. Older `reviewer:omit` HTML comments remain supported for historical versions, but new source uses `{anonymous …}`. Authors still need to review indirect self-identification. The general Blocks/template popup remains a future feature.
+
+## Figures
+
+**Figure** opens one dialog for an embedded image or a simulator chart. Both use Draft's Figure fields: alt text, caption, credit, licence, provenance source, alignment, width, wrap and a `fig:` label. Chart parameters are saved with that particular figure. **Apply** changes the draft; **Save** records the revision and rebuilds its preview. Reset in this dialog restores chart/settings while retaining figure text and label.
+
+```text
+{figure js:contamination | label:fig:contrast | alt:"Group difference across infiltration levels." | caption:"With and without screening." | align:centre | width:full | wrap:no | chart:difference | b0:.60 | b1:.17 | e0:.50 | e1:.50 | de:.80 | db:.95 | N:202 | share:.50 | f:.50 | alpha:.05 | reps:500 | seed:1992}
+
+See {ref fig:contrast}.
+```
+
+This is a registered source type within `{figure …}`, not a second `{js_figure}` syntax. Figure numbering includes image and computed figures with labels in one sequence. Unlabelled images remain unnumbered. Figure text uses Draft's backslash escaping; the serializer escapes quotes, backslashes and braces so the published editor can recognize it. Metadata is stored on one line, with visual wrapping in the editor.
+
+Charts share the explorer's exact model and SVG drawing code. Choose `difference`, `pvalue`, `positive` or `negative`. The block carries all numeric settings without slider rounding. The guide `f` marks one infiltration level; every chart still spans 0–100%. Parameters and changes from the explorer defaults remain inspectable beside the chart. Recipes retain the resolved settings, seed, grid and engine-source fingerprint.
+
+HTML includes a pre-rendered SVG immediately. **Recompute** runs the registered model in a local worker while keeping that snapshot visible. It changes no Markdown or saved parameters. PDF/print retains the SVG and caption while omitting interactive controls. No manuscript JavaScript is evaluated; general code authoring is a separate design discussion.
+
+The prototype permits four Figure blocks per document and at most 100 million incoming simulated records per chart (`N × samples × 51`). Invalid parameters or larger requests produce an explicit error, not silently altered calculations. Embedded PNG/JPEG data is limited to 400,000 source characters within the document's 500,000-character compilation limit. Image bytes are part of the saved Markdown and portable exports; no browser-local asset reference is required.
+
+End-of-document figures, inline thumbnails and reference-hover previews are recorded for Draft, not implemented in this pass. Current Figure references navigate to the full inline figure.
 
 ## Portable handoff before confidential writing
 
 `npm run editor:package` creates an ignored `dist/writing-desk-starter.zip` using an explicit runtime-file allowlist and generic public starter documents. It excludes `.git`, `node_modules`, tests, manuscript PDFs, local letters and editorial history.
 
-To deliberately include the two current saved writings, use `npm run editor:package -- --include-current`. `--workspace FOLDER` selects another saved workspace. This creates `dist/writing-desk-current-documents.zip`; it includes those documents but no earlier versions. Keep that archive private when the selected writings are private. The archive contains a file/hash inventory, licenses and its own small package manifest. Extract it into the intended environment and run `npm start`; it requires Node, with no npm install or network access for writing/building.
+To deliberately include the two current saved writings, use `npm run editor:package -- --include-current`. `--workspace FOLDER` selects another saved workspace. Add `--include-baseline` to explicitly carry the separately preserved initial assistant draft for a later comparison report. The baseline's two fixed source files are checked against their manifest hashes; no other history is copied. This creates `dist/writing-desk-current-documents.zip`. Keep that archive private when selected writings are private. The archive contains a file/hash inventory, licenses and its own small package manifest. Extract it into the intended environment and run `npm start`; it requires Node, with no npm install or network access for writing/building.
 
 Move the tool into the chosen isolated environment **before** confidential writing. A different folder and `.gitignore` do not isolate files from an agent or OS user already permitted to read them. The tool is local, uses a loopback listener and does not automatically send writing to an external service; files and browser recovery are unencrypted. An installed PDF browser has its own operating-system permissions. Select and export only the material you later intend to share back.
 

@@ -3,7 +3,7 @@ const engines=process.env.BROWSER_ENGINE?[process.env.BROWSER_ENGINE]:['chromium
 let failed=false;
 for(const engine of engines){
   if(!['chromium','firefox','webkit'].includes(engine))throw new Error('Unknown browser engine');
-  for(const script of ['test/browser.mjs','test/equation-layout.mjs','test/accessibility.mjs','test/editor-browser.mjs']){
+  for(const script of ['test/browser.mjs','test/equation-layout.mjs','test/accessibility.mjs','test/editor-browser.mjs','test/editor-figure-browser.mjs']){
     const env={...process.env,BROWSER_ENGINE:engine};if(engine!=='chromium')delete env.BROWSER_EXECUTABLE;
     console.log(`Checking ${engine}: ${script}`);
     const result=spawnSync(process.execPath,[script],{env,stdio:'inherit',timeout:240000});
