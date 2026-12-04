@@ -28,6 +28,6 @@ export async function createPDF(html){
     if(process.env.CI==='true')args.unshift('--no-sandbox');
     await execute(browser,args,{timeout:30000,maxBuffer:65536,windowsHide:true});
     const buffer=await fs.readFile(output);if(!buffer.subarray(0,5).equals(Buffer.from('%PDF-')))throw new Error('Invalid PDF');return buffer;
-  }catch{throw new Error('The PDF could not be created. Try Print / PDF instead.');}
+  }catch(cause){throw new Error('The PDF could not be created. Try Print / PDF instead.',{cause});}
   finally{await fs.rm(directory,{recursive:true,force:true});}
 }

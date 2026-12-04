@@ -6,13 +6,19 @@ import os from 'node:os';
 import path from 'node:path';
 import {startEditor} from '../editor/server.mjs';
 import {lineDiff} from '../editor/diff.mjs';
+import {createPDF,pdfCapability} from '../editor/pdf.mjs';
 
 const engine=process.env.BROWSER_ENGINE||'chromium',engines={chromium,firefox,webkit};
 assert.ok(engines[engine]);
 const root=path.resolve(import.meta.dirname,'..'),out=path.join(root,'test-results','editor',engine);await fs.mkdir(out,{recursive:true});
 const temporary=await fs.mkdtemp(path.join(os.tmpdir(),'writing-desk-browser-'));
 const seed={letter:'# Browser letter\n\nA public test paragraph.\n\n[A standalone explorer](simulator.html).\n\n$$x=1$$ {#eq:test}\n\nSee {ref eq:test}.\n\n{cite endnote}\n'+Array.from({length:35},(_,i)=>`\nPublic paragraph ${i+1} for preview scrolling.\n`).join(''),model:'# Model and assumptions\n\nTwo independent groups.\n\n$$k=1$$ {#eq:retention}\n'};
-const editor=await startEditor({workspacePath:temporary,port:0,seedDocuments:seed});
+// Only synthetic documents enter this server. Keep native-provider diagnostics
+// here: production responses must never expose subprocess output.
+const pdfProvider={capability:pdfCapability,create:async html=>{
+  try{return await createPDF(html);}catch(error){console.error('Synthetic native PDF failure:',error);throw error;}
+}};
+const editor=await startEditor({workspacePath:temporary,port:0,seedDocuments:seed,pdfProvider});
 const browser=await engines[engine].launch({headless:true,...(engine==='chromium'&&process.env.BROWSER_EXECUTABLE?{executablePath:process.env.BROWSER_EXECUTABLE}:{})});
 const context=await browser.newContext({viewport:{width:1280,height:900},acceptDownloads:true});
 const errors=[],network=[];context.on('page',p=>p.on('pageerror',e=>errors.push(e.message)));
