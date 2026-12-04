@@ -8,7 +8,7 @@ const execute=promisify(execFile);
 const candidates=()=>[process.env.WRITING_DESK_CHROMIUM,
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   '/Applications/Chromium.app/Contents/MacOS/Chromium',
-  '/usr/bin/chromium','/usr/bin/chromium-browser','/usr/bin/google-chrome',
+  '/usr/bin/google-chrome','/usr/bin/chromium','/usr/bin/chromium-browser',
   process.env.LOCALAPPDATA&&path.join(process.env.LOCALAPPDATA,'Google/Chrome/Application/chrome.exe'),
   process.env.PROGRAMFILES&&path.join(process.env.PROGRAMFILES,'Google/Chrome/Application/chrome.exe')].filter(Boolean);
 async function executable(){for(const filename of candidates()){try{await fs.access(filename,fs.constants.X_OK);return filename;}catch{}}return null;}
@@ -17,7 +17,7 @@ export async function createPDF(html){
   if(typeof html!=='string'||!html.includes('<!doctype html>'))throw new Error('The letter could not be prepared for PDF.');
   const browser=await executable();if(!browser)throw new Error('Use Print / PDF, or install Chrome/Chromium for direct download.');
   const directory=await fs.mkdtemp(path.join(os.tmpdir(),'writing-desk-pdf-'));
-  let processResult;
+  let processResult,failure;
   try{
     const input=path.join(directory,'letter.html'),output=path.join(directory,'letter.pdf');
     const policy="default-src 'none'; script-src 'none'; style-src 'unsafe-inline' data:; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
@@ -34,7 +34,16 @@ export async function createPDF(html){
     // Chrome can exit successfully without writing a PDF. Retain its output for
     // callers' internal diagnostics in that case too; the HTTP API redacts it.
     if(processResult){error.stdout=processResult.stdout;error.stderr=processResult.stderr;}
+    error.executable=browser;failure=error;
     throw error;
   }
-  finally{await fs.rm(directory,{recursive:true,force:true});}
+  finally{
+    try{await fs.rm(directory,{recursive:true,force:true,maxRetries:3,retryDelay:100});}
+    catch(cause){
+      // A late profile write can race directory removal. Keep a failed export's
+      // original diagnostic if bounded cleanup also fails.
+      if(failure)failure.cleanupCause=cause;
+      else throw new Error('The PDF could not be created. Try Print / PDF instead.',{cause});
+    }
+  }
 }

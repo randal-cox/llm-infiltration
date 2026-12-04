@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import {createPDF} from '../editor/pdf.mjs';
+import {createPDF,pdfCapability} from '../editor/pdf.mjs';
 
 test('native PDF failures retain their internal cause without changing the reader-facing error',async()=>{
   const previous=process.env.WRITING_DESK_CHROMIUM;
@@ -16,11 +16,51 @@ test('native PDF failures retain their internal cause without changing the reade
       assert.ok(error.cause instanceof Error);
       assert.notEqual(error.cause.code,0);
       assert.match(error.cause.stderr,/--headless/);
+      assert.equal(error.executable,process.execPath);
       return true;
     });
   }finally{
     if(previous===undefined)delete process.env.WRITING_DESK_CHROMIUM;
     else process.env.WRITING_DESK_CHROMIUM=previous;
+  }
+});
+
+test('installed stable Chrome takes precedence over a Chromium snapshot',async t=>{
+  const previous=process.env.WRITING_DESK_CHROMIUM,checked=[];delete process.env.WRITING_DESK_CHROMIUM;
+  t.mock.method(fs,'access',async filename=>{
+    checked.push(filename);
+    if(filename==='/usr/bin/google-chrome'||filename==='/usr/bin/chromium')return;
+    throw Object.assign(new Error('Synthetic missing browser'),{code:'ENOENT'});
+  });
+  try{
+    assert.equal((await pdfCapability()).available,true);
+    assert.equal(checked.at(-1),'/usr/bin/google-chrome');
+    assert.ok(!checked.includes('/usr/bin/chromium'));
+  }finally{
+    if(previous===undefined)delete process.env.WRITING_DESK_CHROMIUM;
+    else process.env.WRITING_DESK_CHROMIUM=previous;
+  }
+});
+
+test('a cleanup failure retains the original export error and uses bounded removal retries',async t=>{
+  const previous=process.env.WRITING_DESK_CHROMIUM,removed=[];
+  const cleanup=Object.assign(new Error('Synthetic cleanup failure'),{code:'ENOTEMPTY'});
+  const removal=t.mock.method(fs,'rm',async(filename,options)=>{removed.push({filename,options});throw cleanup;});
+  process.env.WRITING_DESK_CHROMIUM=process.execPath;
+  try{
+    await assert.rejects(createPDF('<!doctype html><html><head></head><body>Synthetic cleanup fixture.</body></html>'),error=>{
+      assert.notEqual(error.cause.code,0);
+      assert.match(error.cause.stderr,/--headless/);
+      assert.equal(error.cleanupCause,cleanup);
+      return true;
+    });
+    assert.equal(removed.length,1);
+    assert.deepEqual(removed[0].options,{recursive:true,force:true,maxRetries:3,retryDelay:100});
+  }finally{
+    removal.mock.restore();
+    if(previous===undefined)delete process.env.WRITING_DESK_CHROMIUM;
+    else process.env.WRITING_DESK_CHROMIUM=previous;
+    for(const {filename} of removed)await fs.rm(filename,{recursive:true,force:true});
   }
 });
 
