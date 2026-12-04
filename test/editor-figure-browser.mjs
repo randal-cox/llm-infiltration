@@ -92,16 +92,17 @@ try{
   for(const [label,number] of [['contrast',1],['second',2],['image',3]]){assert.match(await preview.locator('[id="fig:'+label+'"] figcaption').innerText(),new RegExp('^Figure '+number+'\\s'));assert.equal(await preview.locator('a.figure-ref[href="#fig:'+label+'"]').innerText(),'Figure '+number);}
   assert.equal(await preview.locator('[id="fig:image"] img').getAttribute('alt'),'A public one-pixel test image.');assert.match(await preview.locator('[id="fig:contrast"] .figure-caption-text').innerText(),/Public test author/);
   assert.equal(await preview.locator('.document-figures > figure').count(),3);assert.equal(await preview.locator('a.figure-thumbnail:visible').count(),0);
-  await page.locator('#preview-thumbnails').click();assert.equal(await preview.locator('a.figure-thumbnail:visible').count(),3);
+  const thumbnails=async enabled=>{await page.locator('#preview-thumbnails').click();await preview.waitForFunction(value=>document.documentElement.dataset.figureThumbnails===value,enabled?'on':'off');};
+  await thumbnails(true);assert.equal(await preview.locator('a.figure-thumbnail:visible').count(),3);
   const reference=preview.locator('a.figure-ref[href="#fig:second"]');await reference.focus();await preview.locator('.figure-hover-preview').waitFor({state:'visible'});assert.match(await preview.locator('.figure-hover-preview').innerText(),/Figure 2/);await page.keyboard.press('Escape');await preview.locator('.figure-hover-preview').waitFor({state:'hidden'});
   await reference.click();assert.ok(await preview.locator('[id="fig:second"]').evaluate(figure=>figure.getBoundingClientRect().top<innerHeight&&figure.getBoundingClientRect().bottom>0));
-  await page.locator('#preview-thumbnails').click();assert.equal(await preview.locator('a.figure-thumbnail:visible').count(),0);
+  await thumbnails(false);assert.equal(await preview.locator('a.figure-thumbnail:visible').count(),0);
   await atFigure(0);await source.press('ArrowRight');await page.waitForTimeout(150);assert.ok(await preview.locator('[id="fig:contrast"]').evaluate(figure=>figure.getBoundingClientRect().top<innerHeight&&figure.getBoundingClientRect().bottom>0));
   const figure=preview.locator('[id="fig:second"]'),recipeBefore=await figure.locator('[data-figure-recipe]').textContent(),dataBefore=await figure.locator('[data-figure-values]').textContent();
   assert.equal(await preview.locator('.document-figure button, .figure-parameters, .figure-data').count(),0);
   assert.match(await preview.locator('[id="fig:contrast"] svg desc').textContent(),/Two contrasts across the infiltration range/);
   assert.match(await figure.locator('svg desc').textContent(),/Directional rejection frequencies/);
-  await page.locator('#preview-thumbnails').click();await page.locator('#preview-thumbnails').click();
+  await thumbnails(true);await thumbnails(false);
   assert.equal(await figure.locator('[data-figure-recipe]').textContent(),recipeBefore);assert.equal(await figure.locator('[data-figure-values]').textContent(),dataBefore);
   await audit('rendered-figures');
   // Paired Figures may share a label because only one audience is rendered.

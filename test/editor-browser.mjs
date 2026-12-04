@@ -139,7 +139,9 @@ try{
   await page.waitForFunction(()=>document.getElementById('version-diff').textContent.includes('unknowncommand'));assert.match(await page.locator('#diff-summary').innerText(),/added/);assert.match(await page.locator('#version-diff').innerText(),/unknowncommand/);
   const diffText=await page.locator('#version-diff').innerText();await page.locator('#wrap-lines').uncheck();assert.ok(await page.locator('#version-diff').evaluate(el=>el.scrollWidth>el.clientWidth+100));await page.locator('#version-diff').focus();await page.keyboard.press('ArrowRight');await page.waitForFunction(()=>document.getElementById('version-diff').scrollLeft>0);assert.equal(await page.locator('#version-diff').innerText(),diffText);await page.locator('#wrap-lines').check();
   assert.equal((await state()).revision,beforeHistory.revision,'Viewing a diff mutated history');
-  await page.locator('#restore-version').click();await saved();const restored=await state();assert.ok(restored.revision>beforeHistory.revision);assert.deepEqual(restored.documents,seed);
+  const restoration=page.waitForResponse(response=>response.url()===editor.url+'/api/restore'&&response.request().method()==='POST');
+  await page.locator('#restore-version').click();const restoreResponse=await restoration;assert.equal(restoreResponse.status(),200);
+  await page.locator('#versions-dialog').waitFor({state:'hidden'});await saved();const restored=await state();assert.ok(restored.revision>beforeHistory.revision);assert.deepEqual(restored.documents,seed);
   const md=await exportFile('letter-md');assert.equal(await fs.readFile(md.target,'utf8'),seed.letter);
   const html=await exportFile('reviewer');assert.equal(html.download.suggestedFilename(),'simulation.html');assert.ok(!/(randal|sagarin|\bcox\b|03580-5)/i.test(await fs.readFile(html.target,'utf8')));
   if((await state()).pdf?.available){const pdf=await exportFile('pdf');assert.equal(pdf.download.suggestedFilename(),'letter.pdf');assert.equal((await fs.readFile(pdf.target)).subarray(0,5).toString(),'%PDF-');}
