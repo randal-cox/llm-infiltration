@@ -197,7 +197,7 @@
     if(section.length===1&&section[0]==='f'){saveHash();renderSelection();Object.values(graphs).forEach(g=>g.updateOptions({}));}
     else run();
   }));
-  $('download-data').addEventListener('click',()=>downloads('contamination-results.json',JSON.stringify({version:'0.0.0',settings:params,method:'Two-sided probability-ordering Fisher test; seeded Monte Carlo; p quantiles .1/.5/.9; directional Wilson 95% intervals; untestable trials count as non-rejection.',points},null,2),'application/json'));
+  $('download-data').addEventListener('click',()=>downloads('contamination-results.json',JSON.stringify({version:'0.1.0',settings:params,method:'Two-sided probability-ordering Fisher test; seeded Monte Carlo; p quantiles .1/.5/.9; directional Wilson 95% intervals; untestable trials count as non-rejection.',points},null,2),'application/json'));
   for(const format of ['svg','png']) $(`download-${format}`).addEventListener('click',async()=>{
     if(!complete)return;
     try {

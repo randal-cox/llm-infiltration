@@ -95,7 +95,7 @@ export function parseFigureBlocks(source){
 }
 export function serializeFigureBlock(candidate){
   const spec=validateFigureSpec(candidate);
-  const options=[...(spec.label?['label:'+spec.label]:[]),...[...textFields].map(key=>key+':'+quoteFigure(spec[key])),'align:'+spec.align,'width:'+spec.width,'wrap:'+(spec.wrap?'yes':'no')];
+  const options=[...(spec.label?['label:'+spec.label]:[]),...[...textFields].filter(key=>spec[key]!=='').map(key=>key+':'+quoteFigure(spec[key])),'align:'+spec.align,'width:'+spec.width,'wrap:'+(spec.wrap?'yes':'no')];
   if(spec.renderer==='contamination')options.push('chart:'+spec.chart,...settingKeys.map(key=>key+':'+spec.settings[key]));
   return '{figure '+spec.src+' | '+options.join(' | ')+'}';
 }

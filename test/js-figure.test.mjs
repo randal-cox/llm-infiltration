@@ -63,6 +63,16 @@ test('shared Figure source round-trips scientific parameters, provenance and pre
   for(const key of Object.keys(DEFAULTS))assert.match(block,new RegExp('\\b'+key+':'));
 });
 
+test('Figure serialization omits only empty optional text and keeps every saved numeric setting',()=>{
+  const spec=validateFigureSpec({label:'fig:compact',caption:'',credit:'',licence:'',source:'',settings:{...small,b0:.601234567,f:0,seed:0}});
+  const block=serializeFigureBlock(spec);
+  for(const name of ['caption','credit','licence','source'])assert.ok(!block.includes(name+':'));
+  assert.ok(block.includes('alt:'));assert.ok(block.includes('f:0'));assert.ok(block.includes('seed:0'));
+  for(const name of Object.keys(DEFAULTS))assert.match(block,new RegExp('\\b'+name+':'));
+  assert.deepEqual(parseFigureBlocks(block)[0].spec,spec);
+  const whitespace=serializeFigureBlock({...spec,credit:' '});assert.ok(whitespace.includes('credit:" "'));
+});
+
 test('figure parsing rejects duplicates, nested/incomplete blocks, active expressions and excessive blocks',()=>{
   for(const source of [
     '{js_figure arbitrary-program}',
@@ -224,22 +234,27 @@ test('raw tail p-values remain available below the logarithmic drawing floor',()
   assert.ok(output.plot.y[0]>0&&Number.isFinite(output.plot.y[1]));
   const before=structuredClone(output),svg=figureSVG({settings:output.spec.settings,plots:[output.plot],idPrefix:'tail-probabilities'});
   assert.deepEqual(output,before,'Drawing must not replace the recorded p-values with floor values.');
-  const curves=Array.from(svg.matchAll(/<path d="([^"]+)"[^>]*stroke="#(?:1766a3|913f71)"/g));
+  const curves=Array.from(svg.matchAll(/<path d="([^"]+)"[^>]*stroke="#(?:1766a3|a83c4f)"/g));
   assert.equal(curves.length,2);
   for(const curve of curves){
     const numbers=curve[1].match(/-?\d+(?:\.\d+)?/g).map(Number);
     for(let i=0;i<numbers.length;i+=2){
-      assert.ok(numbers[i]>=0&&numbers[i]<=760);assert.ok(numbers[i+1]>=0&&numbers[i+1]<=690);
+      assert.ok(numbers[i]>=0&&numbers[i]<=760);assert.ok(numbers[i+1]>=0&&numbers[i+1]<=380);
     }
   }
   assert.ok(!/NaN|Infinity/.test(svg));
+  assert.match(svg,/>≤1e-12<\/text>/);
+  const displayed=JSON.parse(svg.match(/<metadata>([\s\S]*?)<\/metadata>/)[1].replaceAll('&quot;','\"'));
+  assert.equal(displayed.ranges[0].y[0],1e-12);assert.ok(displayed.ranges[0].y[1]>=1e-11);
 });
 
 test('single-panel SVGs preserve settings and unique accessible/clip references when combined',()=>{
   const output=figureData({label:'fig:single-panel',settings:small});
   const make=idPrefix=>figureSVG({settings:output.spec.settings,plots:[output.plot],idPrefix});
   const first=make('panel-one'),second=make('panel-two'),combined=first+second;
-  assert.match(first,/width="760" height="690"/);
+  assert.match(first,/width="760" height="380"/);
+  assert.ok(!first.includes('Settings:'));
+  assert.ok(!first.includes('Contamination sensitivity explorer'));
   const ids=Array.from(combined.matchAll(/\bid="([^"]+)"/g),m=>m[1]);
   assert.equal(new Set(ids).size,ids.length);
   for(const match of combined.matchAll(/aria-labelledby="([^"]+)"/g))for(const id of match[1].split(/\s+/))assert.ok(ids.includes(id));

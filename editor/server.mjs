@@ -5,6 +5,9 @@ import {fileURLToPath} from 'node:url';
 import {randomBytes,timingSafeEqual,createHash} from 'node:crypto';
 import {openStore,EditorError,revisionNumber} from './store.mjs';
 import {zipFiles} from './archive.mjs';
+import {compareUnchangedWords} from './word-comparison.mjs';
+import {proseFromHTML} from './preview-prose.mjs';
+import {previewBridgeHTML} from './preview-bridge.mjs';
 
 const here=path.dirname(fileURLToPath(import.meta.url)),root=path.dirname(here);
 const bodyLimit=3*1024*1024;
@@ -26,30 +29,7 @@ function send(response,status,body,type='application/json; charset=utf-8',header
 const attach=(response,name,body,type)=>send(response,200,body,type,{'Content-Disposition':`attachment; filename="${name}"`});
 function safeRenderError(error){return typeof error?.message==='string'?error.message.slice(0,1600):'This version could not be prepared. Review the document syntax.';}
 function previewDocument(html,documentId){
-  // Numeric position messages only. The editor's opaque iframe cannot expose
-  // its document to the parent; exported files never receive this bridge.
-  const script=`<script data-writing-desk-scroll>(()=>{
-    for(const link of document.querySelectorAll('a[href]')){
-      let path;try{path=new URL(link.getAttribute('href'),location.href).pathname;}catch{continue;}
-      if(!/(?:^|\\/)(?:letter|simulator|simulator-review|simulation)\\.html$/i.test(path))continue;
-      if(link.closest('.letter-nav'))link.remove();else link.replaceWith(document.createTextNode(link.textContent||''));
-    }
-    if(window===parent)return;
-    document.querySelector('.letter-nav')?.remove();
-    const documentId=${JSON.stringify(documentId)};let pending=false;
-    addEventListener('scroll',()=>{
-      if(pending)return;pending=true;
-      requestAnimationFrame(()=>{pending=false;const y=window.scrollY;if(Number.isFinite(y)&&y>=0&&y<=1e7)parent.postMessage({type:'writing-desk-preview-scroll',document:documentId,y},'*');});
-    },{passive:true});
-    addEventListener('message',event=>{
-      const data=event.data;
-      if(event.source!==parent||data?.type!=='writing-desk-preview-restore'||data.document!==documentId||!Number.isFinite(data.y)||data.y<0||data.y>1e7)return;
-      window.scrollTo(0,data.y);
-      if(typeof data.nonce==='string'&&/^[0-9a-f-]{1,64}$/.test(data.nonce))parent.postMessage({type:'writing-desk-preview-ready',document:documentId,nonce:data.nonce},'*');
-    });
-  })();</script>`;
-  const end=html.search(/<\/body\s*>/i);
-  return end<0?html+script:html.slice(0,end)+script+html.slice(end);
+  return previewBridgeHTML(html,documentId);
 }
 
 export async function startEditor(options={}){
@@ -72,7 +52,7 @@ export async function startEditor(options={}){
   };
   const store=await openStore({directory:workspace,seedDocuments:seed});
   const token=randomBytes(32).toString('hex'),previewToken=randomBytes(32).toString('hex');
-  const cache=new Map(),validity=new Map();let lastGood=null,mutations=Promise.resolve(),origin;
+  const cache=new Map(),validity=new Map();let lastGood=null,mutations=Promise.resolve(),origin,originalCache=null;
   async function prepare(revision){
     if(cache.has(revision))return cache.get(revision);
     const promise=(async()=>{
@@ -128,8 +108,7 @@ export async function startEditor(options={}){
         if(!result.valid)throw new EditorError(409,'This version has no current preview.');
         const audience=url.searchParams.get('audience')||'public';
         if(audience!=='public'&&audience!=='review')throw new EditorError(400,'Choose the public or review audience.');
-        if(audience==='review'&&preview[1]!=='letter')throw new EditorError(400,'Reviewer wording preview is available for the letter.');
-        const html=result.rendered[preview[1]==='letter'?(audience==='review'?'reviewerLetterHTML':'letterHTML'):preview[1]==='model'?'modelHTML':'simulatorHTML'];
+        const html=result.rendered[preview[1]==='letter'?(audience==='review'?'reviewerLetterHTML':'letterHTML'):preview[1]==='model'?(audience==='review'?'reviewerModelHTML':'modelHTML'):(audience==='review'?'reviewerHTML':'simulatorHTML')];
         if(typeof html!=='string')throw new EditorError(409,'This reviewer preview is unavailable. Reload the editor.');
         send(response,200,previewDocument(html,preview[1]),'text/html; charset=utf-8',{'Content-Security-Policy':previewPolicy});return;
       }
@@ -153,6 +132,34 @@ export async function startEditor(options={}){
           send(response,200,cache);return;
         }
         if(url.pathname==='/api/state'){send(response,200,await state());return;}
+        if(url.pathname==='/api/original'){
+          const documentId=url.searchParams.get('document'),revision=revisionNumber(url.searchParams.get('revision')),audience=url.searchParams.get('audience')||'public';
+          if(documentId!=='letter'&&documentId!=='model')throw new EditorError(400,'Choose Letter or Model.');
+          if(audience!=='public'&&audience!=='review')throw new EditorError(400,'Choose the public or review audience.');
+          const current=await prepare(revision);
+          if(!current.valid)throw new EditorError(409,'Save a valid preview before comparing the original wording.');
+          // This is deliberately on-demand. Startup, public builds, exports and
+          // ordinary saves never open the separately selected local baseline.
+          const directory=path.join(workspace,'baselines');let manifest;
+          try{const stat=await fs.stat(path.join(directory,'manifest.json'));if(stat.size>64000)throw new Error();manifest=JSON.parse(await fs.readFile(path.join(directory,'manifest.json'),'utf8'));}
+          catch(error){if(error.code==='ENOENT')throw new EditorError(404,'No original draft is available in this workspace.');throw new EditorError(409,'The original draft could not be verified.');}
+          if(manifest.schema!=='contamination.manuscript-baseline.v1')throw new EditorError(409,'The original draft could not be verified.');
+          const documents={};
+          for(const name of ['letter','model']){
+            const file='initial-assistant-'+name+'.md';let text;
+            try{const stat=await fs.stat(path.join(directory,file));if(stat.size>2000000)throw new Error();text=await fs.readFile(path.join(directory,file),'utf8');}
+            catch{throw new EditorError(409,'The original draft could not be verified.');}
+            if(digest(text)!==manifest.files?.[file]?.sha256)throw new EditorError(409,'The original draft could not be verified.');
+            documents[name]=text;
+          }
+          const key=digest(documents.letter+'\0'+documents.model);
+          if(originalCache?.key!==key){let rendered;try{rendered=await render(documents);}catch{throw new EditorError(409,'The original draft could not be rendered for comparison.');}originalCache={key,rendered};}
+          const field=documentId==='letter'?(audience==='review'?'reviewerLetterHTML':'letterHTML'):(audience==='review'?'reviewerModelHTML':'modelHTML');
+          if(typeof originalCache.rendered[field]!=='string'||typeof current.rendered[field]!=='string')throw new EditorError(409,'This audience preview is unavailable for comparison.');
+          const before=proseFromHTML(originalCache.rendered[field]).text,currentText=proseFromHTML(current.rendered[field]).text;
+          const comparison=compareUnchangedWords(before,currentText);
+          send(response,200,{document:documentId,audience,revision,currentText,...comparison,baseline:{revision:Number.isSafeInteger(manifest.originRevision)?manifest.originRevision:null}});return;
+        }
         if(url.pathname==='/api/history'){
           const versions=(await store.history()).map(version=>({...version,valid:validity.get(version.revision)?.valid??null,error:validity.get(version.revision)?.error??null}));send(response,200,{versions});return;
         }

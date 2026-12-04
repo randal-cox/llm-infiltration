@@ -121,23 +121,32 @@ test('archive output is standard, deterministic UTF-8 ZIP and rejects unsafe pat
 });
 
 
-test('preview scroll bridge sends numeric positions, validates restores and never enters exports',async t=>{
+test('preview bridge binds one parent nonce, validates commands and never enters exports',async t=>{
   const {request,editor}=await fixture(t);
   const preview=await fetch(editor.url+'/preview/letter?revision=1&token='+editor.previewToken),html=await preview.text();
   const bridge=html.match(/<script data-writing-desk-scroll>([\s\S]*?)<\/script>/)?.[1];assert.ok(bridge);
   for(const privateValue of [seed.letter,seed.model,editor.token,editor.previewToken])assert.ok(!bridge.includes(privateValue));
-  const handlers={},frames=[],messages=[],restores=[],parent={postMessage:(message,target)=>messages.push({message,target})},window={scrollY:314,scrollTo:(x,y)=>restores.push([x,y])};let removedNavigation=false;
-  vm.runInNewContext(bridge,{window,parent,document:{querySelectorAll:()=>[],querySelector:selector=>selector==='.letter-nav'?{remove:()=>{removedNavigation=true;}}:null},addEventListener:(name,handler)=>{handlers[name]=handler;},requestAnimationFrame:handler=>frames.push(handler)});assert.equal(removedNavigation,true);
-  handlers.scroll();handlers.scroll();assert.equal(frames.length,1);frames.shift()();
-  assert.deepEqual(JSON.parse(JSON.stringify(messages)),[{message:{type:'writing-desk-preview-scroll',document:'letter',y:314},target:'*'}]);
+  const handlers={},frames=[],messages=[],restores=[],thumbnails=[],parent={postMessage:(message,target)=>messages.push({message,target})},window={scrollY:314,scrollTo:(x,y)=>restores.push([x,y]),setWritingDeskFigureThumbnails:enabled=>thumbnails.push(enabled)};let removedNavigation=false;
+  vm.runInNewContext(bridge,{window,parent,document:{childNodes:[],querySelectorAll:selector=>selector==='.letter-nav'?[{remove:()=>{removedNavigation=true;}}]:[],addEventListener:()=>{}},addEventListener:(name,handler)=>{handlers[name]=handler;},requestAnimationFrame:handler=>frames.push(handler)});assert.equal(removedNavigation,true);
+  handlers.scroll();assert.equal(frames.length,0);assert.deepEqual(messages,[]);
   for(const event of [{source:{},data:{type:'writing-desk-preview-restore',document:'letter',y:20}},{source:parent,data:{type:'writing-desk-preview-restore',document:'model',y:20}},{source:parent,data:{type:'writing-desk-preview-restore',document:'letter',y:Infinity}},{source:parent,data:{type:'writing-desk-preview-restore',document:'letter',y:-1}},{source:parent,data:{type:'writing-desk-preview-restore',document:'letter',y:10000001}}])handlers.message(event);
-  assert.deepEqual(restores,[]);handlers.message({source:parent,data:{type:'writing-desk-preview-restore',document:'letter',y:640}});assert.deepEqual(restores,[[0,640]]);
-  handlers.message({source:parent,data:{type:'writing-desk-preview-restore',document:'letter',y:800,nonce:'abc-123'}});assert.deepEqual(JSON.parse(JSON.stringify(messages.at(-1))),{message:{type:'writing-desk-preview-ready',document:'letter',nonce:'abc-123'},target:'*'});
-  const messageCount=messages.length;handlers.message({source:parent,data:{type:'writing-desk-preview-restore',document:'letter',y:900,nonce:'<invalid>'}});assert.equal(messages.length,messageCount);
+  assert.deepEqual(restores,[]);handlers.message({source:parent,data:{type:'writing-desk-preview-restore',document:'letter',y:640}});assert.deepEqual(restores,[]);
+  const nonce='12345678-abcd-4321-abcd-123456789abc';
+  handlers.message({source:parent,data:{type:'writing-desk-preview-restore',document:'letter',y:800,nonce}});assert.deepEqual(restores,[[0,800]]);assert.deepEqual(JSON.parse(JSON.stringify(messages.at(-1))),{message:{type:'writing-desk-preview-ready',document:'letter',nonce,sameDocument:false},target:'*'});
+  handlers.scroll();handlers.scroll();assert.equal(frames.length,1);frames.shift()();
+  assert.deepEqual(JSON.parse(JSON.stringify(messages.at(-1))),{message:{type:'writing-desk-preview-scroll',document:'letter',nonce,y:314},target:'*'});
+  const messageCount=messages.length;
+  for(const otherNonce of ['<invalid>','aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee'])handlers.message({source:parent,data:{type:'writing-desk-preview-restore',document:'letter',y:900,nonce:otherNonce}});
+  assert.equal(messages.length,messageCount);assert.deepEqual(restores,[[0,800]]);
+  handlers.message({source:parent,data:{type:'writing-desk-preview-restore',document:'letter',y:900,nonce}});
+  assert.deepEqual(restores,[[0,800]],'Repeated handshake must preserve hash-anchor position.');
+  assert.deepEqual(JSON.parse(JSON.stringify(messages.at(-1))),{message:{type:'writing-desk-preview-ready',document:'letter',nonce,sameDocument:true},target:'*'});
+  for(const event of [{source:{},data:{type:'writing-desk-preview-thumbnails',document:'letter',nonce,enabled:true}},{source:parent,data:{type:'writing-desk-preview-thumbnails',document:'model',nonce,enabled:true}},{source:parent,data:{type:'writing-desk-preview-thumbnails',document:'letter',nonce:'wrong',enabled:true}},{source:parent,data:{type:'writing-desk-preview-thumbnails',document:'letter',nonce,enabled:'true'}}])handlers.message(event);
+  assert.deepEqual(thumbnails,[]);handlers.message({source:parent,data:{type:'writing-desk-preview-thumbnails',document:'letter',nonce,enabled:true}});assert.deepEqual(thumbnails,[true]);
   const links=[{href:'simulator.html',navigation:true},{href:'simulation.html#settings=fixture'},{href:'#eq-one'},{href:'https://doi.org/10.0000/example'}].map(link=>({...link,textContent:'Readable label',getAttribute(){return this.href;},closest(){return this.navigation;},remove(){this.removed=true;},replaceWith(value){this.replacement=value;}}));
-  vm.runInNewContext(bridge,{window:parent,parent,URL,location:{href:editor.url+'/preview/letter?revision=1'},document:{querySelectorAll:()=>links,createTextNode:text=>({text})}});
+  vm.runInNewContext(bridge,{window:parent,parent,URL,location:{href:editor.url+'/preview/letter?revision=1'},document:{querySelectorAll:selector=>selector==='a[href]'?links:[],createTextNode:text=>({text})}});
   assert.equal(links[0].removed,true);assert.equal(links[1].replacement.text,'Readable label');for(const link of links.slice(2)){assert.equal(link.removed,undefined);assert.equal(link.replacement,undefined);}
-  const modelPreview=await fetch(editor.url+'/preview/model?revision=1&token='+editor.previewToken);assert.match(await modelPreview.text(),/const documentId="model"/);
+  const modelPreview=await fetch(editor.url+'/preview/model?revision=1&token='+editor.previewToken);assert.match(await modelPreview.text(),/\)\("model", /);
   for(const kind of ['letter','simulator','reviewer'])assert.ok(!(await (await request('/api/export?kind='+kind+'&revision=1')).text()).includes('data-writing-desk-scroll'));
   const bundle=unpack(Buffer.from(await (await request('/api/export?kind=bundle&revision=1')).arrayBuffer()));for(const name of ['letter.html','simulation.html'])assert.ok(!bundle[name].includes('data-writing-desk-scroll'));
 });
@@ -209,4 +218,27 @@ test('server closing waits for an accepted partial-body save and returns its sav
   request.end(body.slice(20));const result=await response;await closing;
   assert.equal(result.status,200,result.error?.message);assert.equal(JSON.parse(result.body).revision,2);
   const store=await openStore({directory:workspacePath,seedDocuments:seed});assert.deepEqual(store.current().documents,documents);await store.close();
+});
+
+test('original wording is an authenticated on-demand comparison and returns current ranges without baseline prose',async t=>{
+  const escape=text=>String(text).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+  const renderDocuments=async documents=>({letterHTML:'<article class="letter"><p>'+escape(documents.letter)+'</p></article>',modelHTML:'<main class="letter"><p>'+escape(documents.model)+'</p></main>',simulatorHTML:'<p>Simulator fixture</p>',reviewerHTML:'<p>Reviewer fixture</p>'});
+  const current={letter:'The quick red fox rested near the old oak tree.',model:'The model retains two independent response groups.'};
+  const {request,editor,workspacePath}=await fixture(t,{seedDocuments:current,renderDocuments});
+  assert.equal((await request('/api/original?document=letter&revision=1',{headers:{'X-Editor-Token':'wrong'}})).status,403);
+  assert.equal((await request('/api/original?document=unknown&revision=1')).status,400);
+  assert.equal((await request('/api/original?document=letter&revision=1')).status,404);
+  assert.equal((await request('/api/state')).status,200);
+  const baseline={letter:'BASELINE_ONLY_SENTINEL. The quick brown fox rested near the old oak tree.',model:current.model},directory=path.join(workspacePath,'baselines');
+  await fs.mkdir(directory);
+  const files={};
+  for(const name of ['letter','model']){const filename='initial-assistant-'+name+'.md';await fs.writeFile(path.join(directory,filename),baseline[name]);files[filename]={sha256:hash(baseline[name])};}
+  await fs.writeFile(path.join(directory,'manifest.json'),JSON.stringify({schema:'contamination.manuscript-baseline.v1',originRevision:1,files}));
+  const response=await request('/api/original?document=letter&revision=1');assert.equal(response.status,200);const body=await response.json();
+  assert.equal(body.currentText,current.letter);assert.equal(body.baseline.revision,1);assert.equal(body.document,'letter');assert.equal(body.limited,false);
+  assert.ok(!JSON.stringify(body).includes('BASELINE_ONLY_SENTINEL'));assert.ok(!JSON.stringify(body).includes('brown'));
+  const marked=body.ranges.map(range=>body.currentText.slice(range.start,range.end)).join('|');assert.match(marked,/fox rested near the old oak tree/);assert.ok(!marked.includes('red'));
+  const model=await (await request('/api/original?document=model&revision=1')).json();assert.equal(model.currentText,current.model);assert.equal(model.matchedWords,7);
+  const exported=await (await request('/api/export?kind=letter&revision=1')).text();assert.ok(!exported.includes('original-wording'));assert.ok(!exported.includes('BASELINE_ONLY_SENTINEL'));
+  await fs.writeFile(path.join(directory,'initial-assistant-letter.md'),'UNVERIFIED REPLACEMENT');assert.equal((await request('/api/original?document=letter&revision=1')).status,409);
 });

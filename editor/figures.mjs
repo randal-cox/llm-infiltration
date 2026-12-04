@@ -1,6 +1,6 @@
 import fs from 'node:fs/promises';
 import {createHash} from 'node:crypto';
-import {figureData,validateFigureSpec,FIGURE_DEFAULTS} from '../src/js-figure.mjs';
+import {figureData,validateFigureSpec} from '../src/js-figure.mjs';
 import {figureSVG} from '../src/figure-export.js';
 const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const jsonSafe=value=>JSON.stringify(value).replaceAll('<','\\u003c').replaceAll('$','\\u0024');
@@ -16,34 +16,83 @@ export async function figureEngine(){
   }
   return engine;
 }
-function valuesFor(value,type){
-  const fmt=n=>n===null?'Untestable':type==='pvalue'?Number(n.toPrecision(4)).toString():type==='difference'?Number(n.toFixed(4))+' pp':Number((n*100).toFixed(3))+'%';
-  return Array.isArray(value)?value.map(fmt).join(' / '):fmt(value);
+const figureTitles={difference:'Group Difference',pvalue:'Two-Sided Fisher Test',positive:'Significant Results: Men > Women',negative:'Significant Results: Women > Men'};
+function figureCaptionContent(spec){
+  const attribution=[spec.credit,spec.licence,spec.source].filter(Boolean).join(' · ');
+  const series=spec.renderer==='contamination'?'Solid blue line is no screening for exogenous answers, dashed red line is with screening.':'';
+  const shading=spec.renderer!=='contamination'||spec.chart==='difference'?'':spec.chart==='pvalue'?'Lines show median p-values. Ribbons show the 10th–90th sampling percentiles among testable samples. Background bands mark the .05, .01, and .001 cutoffs.':'Shaded bands show pointwise 95% Wilson Monte Carlo intervals.';
+  return [spec.caption,series,shading].filter(Boolean).map(esc).join(' ')+(attribution?' <small>'+esc(attribution)+'</small>':'');
+}
+export function renderFigureCaptionsHTML(candidates){
+  if(!candidates.length)return '';
+  const captions=candidates.map((candidate,index)=>{
+    const spec=validateFigureSpec(candidate),content=figureCaptionContent(spec);
+    return '<div class="printed-figure-caption"><p><strong>Figure '+(index+1)+'</strong> <em>'+esc(figureTitles[spec.chart]||'Image')+'</em></p>'+(content?'<div class="printed-figure-caption-text">'+content+'</div>':'')+'</div>';
+  });
+  return '<section class="document-figure-captions" aria-label="Figure captions"><h2>Figure captions</h2>'+captions.join('\n')+'</section>';
 }
 export async function renderFigureHTML(candidate,{number=1,index=1}={}){
   const spec=validateFigureSpec(candidate),prefix='figure-'+index+'-'+spec.id;
-  const identity=spec.label?' id="'+esc(spec.label)+'"':'';
-  const label=spec.label?'Figure '+number+'. ':'';
-  const attribution=[spec.credit,spec.licence,spec.source].filter(Boolean).join(' · ');
-  const caption='<figcaption id="'+prefix+'-caption">'+esc(label+spec.caption)+(attribution?' <small>'+esc(attribution)+'</small>':'')+'</figcaption>';
+  const content=figureCaptionContent(spec);
+  const identity=' id="'+esc(spec.label||prefix)+'"'+(content?' aria-describedby="'+prefix+'-caption-text"':'');
+  const label='Figure '+number;
+  const heading='<figcaption id="'+prefix+'-caption"><strong class="figure-number">'+esc(label.trim())+'</strong> <span class="figure-title">'+esc(figureTitles[spec.chart]||'Image')+'</span></figcaption>';
+  const caption=content?'<div class="figure-caption-text" id="'+prefix+'-caption-text">'+content+'</div>':'';
   const classes='document-figure di-figure di-'+spec.align+' di-w-'+spec.width+(spec.wrap?' di-wrap':'');
-  if(spec.renderer==='image')return '<figure'+identity+' class="'+classes+'"><div class="figure-graphic"><img src="'+esc(spec.src)+'" alt="'+esc(spec.alt)+'"></div>'+caption+'</figure>';
+  if(spec.renderer==='image')return '<figure'+identity+' class="'+classes+'">'+heading+'<div class="figure-graphic"><img src="'+esc(spec.src)+'" alt="'+esc(spec.alt)+'"></div>'+caption+'</figure>';
   const {plot}=figureData(spec,{cache}),implementation=await figureEngine();
   const receipt={schema:'draft.figure.contamination.v1',renderer:spec.renderer,engineSHA256:implementation.sha256,spec,grid:{from:0,to:1,step:.02,points:51}};
   const svg=figureSVG({settings:spec.settings,plots:[plot],idPrefix:prefix,alt:spec.alt});
-  const rows=Object.entries(spec.settings).map(([key,value])=>'<tr><th scope="row">'+esc(key)+'</th><td>'+value+'</td><td>'+(value===FIGURE_DEFAULTS.settings[key]?'—':esc(FIGURE_DEFAULTS.settings[key]+' → '+value))+'</td></tr>').join('');
-  const data=plot.data.map(row=>'<tr><th scope="row">'+Number(row[0].toFixed(2))+'%</th><td>'+esc(valuesFor(row[1],spec.chart))+'</td><td>'+esc(valuesFor(row[2],spec.chart))+'</td></tr>').join('');
-  const meaning=spec.chart==='pvalue'?'10th percentile / median / 90th percentile among testable samples':spec.chart==='difference'?'Population contrast in percentage points':'Lower bound / frequency / upper bound; pointwise 95% Wilson Monte Carlo interval';
-  return '<figure'+identity+' class="'+classes+'" data-live-figure="'+esc(prefix)+'"><div class="figure-graphic" tabindex="0" role="region" aria-label="'+esc(label+'Chart; scroll horizontally when needed')+'">'+svg+'</div>'+caption+
-    '<div class="figure-actions"><button type="button" data-recompute-figure title="Recompute this figure using its saved parameters and random seed">Recompute</button><span role="status" data-figure-status></span></div>'+
-    '<details class="figure-parameters"><summary>Parameters</summary><div class="table-wrap"><table><thead><tr><th scope="col">Parameter</th><th scope="col">Saved value</th><th scope="col">Change from explorer defaults</th></tr></thead><tbody>'+rows+'</tbody></table></div></details>'+
-    '<details class="figure-data"><summary>Chart data</summary><p>'+esc(meaning)+'.</p><div class="table-wrap" tabindex="0" role="region" aria-label="'+esc(label+'Chart data')+'"><table><thead><tr><th scope="col">Incoming infiltration</th><th scope="col">No screening</th><th scope="col">Screening</th></tr></thead><tbody>'+data+'</tbody></table></div></details>'+
+  return '<figure'+identity+' class="'+classes+'">'+heading+'<div class="figure-graphic" tabindex="0" role="region" aria-label="'+esc(label+'. Chart')+'">'+svg+'</div>'+caption+
     '<script type="application/json" data-figure-recipe>'+jsonSafe(receipt)+'</script><script type="application/json" data-figure-values>'+jsonSafe({type:plot.type,data:plot.data})+'</script></figure>';
 }
 export async function figureRuntimeHTML(html){
-  if(!html.includes('data-live-figure='))return html;
-  const implementation=await figureEngine();
-  const worker=implementation.code+`\nself.onmessage=event=>{try{const {spec,prefix}=event.data;const {plot}=figureData(spec);self.postMessage({svg:figureSVG({settings:spec.settings,plots:[plot],idPrefix:prefix,alt:spec.alt})});}catch(error){self.postMessage({error:error.message});}};`;
-  const code=`(()=>{const workerCode=${jsonSafe(worker)};for(const figure of document.querySelectorAll('[data-live-figure]')){const button=figure.querySelector('[data-recompute-figure]'),status=figure.querySelector('[data-figure-status]');button.addEventListener('click',()=>{button.disabled=true;status.textContent='Computing…';let worker,url,timer;const finish=()=>{clearTimeout(timer);worker?.terminate();if(url)URL.revokeObjectURL(url);button.disabled=false;};try{const recipe=JSON.parse(figure.querySelector('[data-figure-recipe]').textContent);url=URL.createObjectURL(new Blob([workerCode],{type:'text/javascript'}));worker=new Worker(url);timer=setTimeout(()=>{finish();status.textContent='Computation timed out. Try fewer samples.';},60000);worker.onmessage=event=>{finish();if(event.data.error){status.textContent=event.data.error;return;}figure.querySelector('.figure-graphic').innerHTML=event.data.svg;status.textContent='Current';};worker.onerror=()=>{finish();status.textContent='Could not recompute. The saved figure is still shown.';};worker.postMessage({spec:recipe.spec,prefix:figure.dataset.liveFigure});}catch{finish();status.textContent='Could not recompute. The saved figure is still shown.';}});}})();`;
+  if(!html.includes('class="document-figure '))return html;
+  const code='('+figureReferencesRuntime.toString()+')();';
   return html.replace('</body>',()=>'<script data-figure-runtime>'+code.replace(/<\/script/gi,'<\\/script')+'</script></body>');
+}
+
+// Reference images are static derivatives. Only the canonical figure owns the
+// recipe, data and SVG IDs. This runtime accepts no messages;
+// the writing desk authenticates its bridge before calling the public setter.
+function figureReferencesRuntime(){
+  const previews=new Map();
+  for(const figure of document.querySelectorAll('.document-figure')){
+    const graphic=figure.querySelector('.figure-graphic'),image=graphic?.querySelector('img'),svg=graphic?.querySelector('svg');
+    const src=image?.src||(svg?'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.outerHTML):'');
+    if(src&&figure.id)previews.set('#'+figure.id,{src,caption:[figure.querySelector('figcaption')?.textContent,figure.querySelector('.figure-caption-text')?.textContent].filter(Boolean).join(' ')});
+  }
+  const peek=document.createElement('a');peek.className='figure-hover-preview';peek.hidden=true;peek.tabIndex=-1;peek.setAttribute('aria-hidden','true');
+  const image=document.createElement('img');image.alt='';const caption=document.createElement('span');peek.append(image,caption);document.body.append(peek);
+  let active=null,closeTimer;
+  const hide=()=>{clearTimeout(closeTimer);peek.hidden=true;active=null;};
+  const scheduleHide=()=>{clearTimeout(closeTimer);closeTimer=setTimeout(hide,120);};
+  const position=()=>{
+    if(!active)return;
+    const rect=active.getBoundingClientRect(),width=peek.offsetWidth,height=peek.offsetHeight,pad=12;
+    peek.style.left=Math.max(pad,Math.min(rect.left,innerWidth-width-pad))+'px';
+    peek.style.top=Math.max(pad,Math.min(rect.bottom+8,innerHeight-height-pad))+'px';
+  };
+  for(const ref of document.querySelectorAll('a.figure-ref')){
+    const saved=previews.get(ref.getAttribute('href'));if(!saved)continue;
+    const canonical=document.getElementById(ref.getAttribute('href').slice(1)),description=canonical?.getAttribute('aria-describedby')||canonical?.querySelector('figcaption')?.id;
+    if(description)ref.setAttribute('aria-describedby',description);
+    const wrap=document.createElement('span');wrap.className='figure-reference';ref.replaceWith(wrap);wrap.append(ref);
+    const thumbnail=document.createElement('a');thumbnail.className='figure-thumbnail';thumbnail.href=ref.getAttribute('href');thumbnail.tabIndex=-1;thumbnail.setAttribute('aria-hidden','true');
+    const small=document.createElement('img');small.src=saved.src;small.alt='';thumbnail.append(small);wrap.append(thumbnail);
+    const show=()=>{clearTimeout(closeTimer);active=ref;image.src=saved.src;caption.textContent=saved.caption;peek.href=ref.getAttribute('href');peek.hidden=false;position();};
+    wrap.addEventListener('pointerenter',show);wrap.addEventListener('pointerleave',()=>{if(document.activeElement!==ref)scheduleHide();});
+    ref.addEventListener('focus',show);ref.addEventListener('blur',scheduleHide);ref.addEventListener('click',hide);thumbnail.addEventListener('click',hide);
+    ref.addEventListener('keydown',event=>{
+      if(active!==ref||peek.hidden||peek.scrollHeight<=peek.clientHeight)return;
+      const maximum=peek.scrollHeight-peek.clientHeight,page=Math.max(40,peek.clientHeight*.85),moves={ArrowDown:40,ArrowUp:-40,PageDown:page,PageUp:-page};
+      let next;if(event.key==='Home')next=0;else if(event.key==='End')next=maximum;else if(Object.hasOwn(moves,event.key))next=peek.scrollTop+moves[event.key];else return;
+      event.preventDefault();event.stopPropagation();peek.scrollTop=Math.max(0,Math.min(maximum,next));
+    });
+  }
+  peek.addEventListener('pointerenter',()=>clearTimeout(closeTimer));peek.addEventListener('pointerleave',()=>{if(document.activeElement!==active)scheduleHide();});peek.addEventListener('click',hide);image.addEventListener('load',position);
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!peek.hidden){hide();event.preventDefault();}});
+  addEventListener('resize',position);addEventListener('scroll',position,{passive:true,capture:true});
+  window.setWritingDeskFigureThumbnails=enabled=>{document.documentElement.dataset.figureThumbnails=enabled===true?'on':'off';hide();};
+  window.setWritingDeskFigureThumbnails(false);
 }

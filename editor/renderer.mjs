@@ -8,7 +8,7 @@ import katex from '../vendor/katex/katex.mjs';
 import {buildArtifacts} from '../tools/build-lib.mjs';
 import {selectAudience} from '../src/audience-text.mjs';
 import {parseFigureBlocks} from '../src/js-figure.mjs';
-import {renderFigureHTML,figureRuntimeHTML} from './figures.mjs';
+import {renderFigureHTML,renderFigureCaptionsHTML,figureRuntimeHTML} from './figures.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cachePromise=fs.readFile(path.join(root,'data/citations.json'),'utf8').then(JSON.parse);
@@ -32,8 +32,8 @@ export async function markdownHTML(source){
   const prefix='CEXSLOT'+createHash('sha256').update(source).digest('hex').slice(0,14).toUpperCase(),slots=[],labels=new Map();let number=0;
   const code=Array.from(source.matchAll(/```[\s\S]*?```|~~~[\s\S]*?~~~|`[^`\n]+`/g),m=>[m.index,m.index+m[0].length]);
   const inCode=at=>code.some(([lo,hi])=>at>=lo&&at<hi);
-  const figures=parseFigureBlocks(source),figureLabels=new Map();let figureNumber=0;
-  for(const figure of figures)if(figure.spec.label)figureLabels.set(figure.spec.label,++figureNumber);
+  const figures=parseFigureBlocks(source),figureLabels=new Map(),endFigures=[];
+  for(let i=0;i<figures.length;i++)if(figures[i].spec.label)figureLabels.set(figures[i].spec.label,i+1);
   const inFigure=at=>figures.some(figure=>at>=figure.start&&at<figure.end);
   const math=findTeX(source,at=>inCode(at)||inFigure(at));
   const edits=math.map(m=>{
@@ -42,12 +42,12 @@ export async function markdownHTML(source){
     if(rendered.error)throw new Error('Equation needs correction: '+rendered.error);
     let html=rendered.html;
     if(m.display)html=html.replace('<span class="katex">','<span class="katex" tabindex="0">');
-    const token=prefix+slots.length+'Z';slots.push({token,html,block:m.display});return {start:m.start,end:m.end,text:token};
+    const token=prefix+slots.length+'Z';slots.push({token,html,block:m.display});return {start:m.start,end:m.end,text:m.display?'\n\n'+token+'\n\n':token};
   });
   for(let i=0;i<figures.length;i++){
-    const figure=figures[i],token=prefix+slots.length+'Z';
-    slots.push({token,html:await renderFigureHTML(figure.spec,{number:figureLabels.get(figure.spec.label),index:i+1}),block:true});
-    edits.push({start:figure.start,end:figure.end,text:token});
+    const figure=figures[i];
+    endFigures.push(await renderFigureHTML(figure.spec,{number:i+1,index:i+1}));
+    edits.push({start:figure.start,end:figure.end,text:''});
   }
   for(const m of source.matchAll(/\{cite\s[^}]*\}|\{ref ((?:eq|fig):[a-z0-9_-]+)\}/g)){
     if(inCode(m.index)||inFigure(m.index)||math.some(x=>m.index>=x.start&&m.index<x.end))continue;
@@ -68,7 +68,7 @@ export async function markdownHTML(source){
     if(block)html=html.replace('<p>'+token+'</p>',()=>replacement);
     html=html.replaceAll(token,()=>replacement);
   }
-  return html;
+  return html+(endFigures.length?'\n'+renderFigureCaptionsHTML(figures.map(figure=>figure.spec))+'\n<section class="document-figures" aria-label="Figures">'+endFigures.join('\n')+'</section>':'');
 }
 export async function renderDocuments(documents){
   if(!documents||typeof documents.letter!=='string'||typeof documents.model!=='string')throw new Error('Both Letter and Model documents are required.');
@@ -81,9 +81,10 @@ export async function renderDocuments(documents){
   const letterTitle=letterSource.match(/^#\s+(.+)$/m)?.[1]||'Letter';
   const reviewerLetterTitle=reviewerLetterSource.match(/^#\s+(.+)$/m)?.[1]||'Letter';
   const artifacts=await buildArtifacts({letterBody,reviewerLetterBody,modelBody,reviewerModelBody,letterTitle,reviewerLetterTitle});
-  const sim=artifacts['simulator.html'],head=sim.match(/<head>[\s\S]*?<\/head>/)[0];
-  const disclosure=sim.match(/<details id="model"><summary>[\s\S]*?<div class="disclosure">([\s\S]*?)<\/div><\/details>/)[1];
-  const inspector=sim.match(/<script type="module">([\s\S]*?)<\/script>/)[0];
-  const modelHTML='<!doctype html><html lang="en">'+head+'<body><citation-inspector id="scholarly" activation="both" panel-title="Source details"><main class="letter"><h1>Model and assumptions</h1>'+disclosure+'</main></citation-inspector>'+inspector+'</body></html>';
-  return {letterHTML:await figureRuntimeHTML(artifacts['letter.html']),reviewerLetterHTML:await figureRuntimeHTML(artifacts['letter-review.html']),modelHTML:await figureRuntimeHTML(modelHTML),simulatorHTML:await figureRuntimeHTML(sim),reviewerHTML:await figureRuntimeHTML(artifacts['simulator-review.html']),citationJSON:artifacts['data/citations.json']};
+  const sim=artifacts['simulator.html'];
+  const modelPage=page=>{
+    const head=page.match(/<head>[\s\S]*?<\/head>/)[0],disclosure=page.match(/<details id="model"><summary>[\s\S]*?<div class="disclosure">([\s\S]*?)<\/div><\/details>/)[1],inspector=page.match(/<script type="module">([\s\S]*?)<\/script>/)[0];
+    return '<!doctype html><html lang="en">'+head+'<body class="manuscript"><citation-inspector id="scholarly" activation="both" access-settings="off" panel-title="Source details"><main class="letter"><h1>Model and assumptions</h1>'+disclosure+'</main></citation-inspector>'+inspector+'</body></html>';
+  };
+  return {letterHTML:await figureRuntimeHTML(artifacts['letter.html']),reviewerLetterHTML:await figureRuntimeHTML(artifacts['letter-review.html']),modelHTML:await figureRuntimeHTML(modelPage(sim)),reviewerModelHTML:await figureRuntimeHTML(modelPage(artifacts['simulator-review.html'])),simulatorHTML:await figureRuntimeHTML(sim),reviewerHTML:await figureRuntimeHTML(artifacts['simulator-review.html']),citationJSON:artifacts['data/citations.json']};
 }

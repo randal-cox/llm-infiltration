@@ -8,7 +8,7 @@ const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 // Explicit allowlist: never recursively copy a checkout or workspace.
 const runtime=[
  'LICENSE','editor.html',
- 'editor/app.js','editor/styles.css','editor/diff.mjs','editor/server.mjs','editor/store.mjs','editor/archive.mjs','editor/renderer.mjs','editor/figures.mjs','editor/pdf.mjs','editor/seeds/letter.md','editor/seeds/model.md',
+ 'editor/app.js','editor/styles.css','editor/diff.mjs','editor/word-comparison.mjs','editor/preview-prose.mjs','editor/preview-bridge.mjs','editor/server.mjs','editor/store.mjs','editor/archive.mjs','editor/renderer.mjs','editor/figures.mjs','editor/pdf.mjs','editor/seeds/letter.md','editor/seeds/model.md',
  'tools/build.mjs','tools/build-lib.mjs',
  'src/letter.template.html','src/simulator.template.html','src/styles.css','src/model.mjs','src/chart-ranges.mjs','src/worker.js','src/ui.js','src/figure-export.js','src/math-keyboard.js','src/icon.svg','src/js-figure.mjs','src/audience-text.mjs',
  'data/doi-checks.json','data/citation-curation.json','data/citations.json','vendor/manifest.json','vendor/draft-editor/manifest.json'
@@ -55,7 +55,7 @@ export async function portableFiles({documents,baseline}={}){
   for(const name of names){const text=baseline.documents[name];if(typeof text!=='string'||hash(text)!==baseline.manifest.files?.[name]?.sha256)throw new Error('A selected baseline failed its integrity check.');entries['manuscripts/baselines/'+name]=text;}
   entries['manuscripts/baselines/manifest.json']=JSON.stringify(baseline.manifest,null,2)+'\n';
  }
- entries['package.json']=JSON.stringify({name:'contamination-writing-desk',version:'0.0.0',private:true,type:'module',license:'MIT',engines:{node:'>=22'},scripts:{start:'node editor/server.mjs --workspace manuscripts',build:'node tools/build.mjs'}},null,2)+'\n';
+ entries['package.json']=JSON.stringify({name:'contamination-writing-desk',version:'0.1.0',private:true,type:'module',license:'MIT',engines:{node:'>=22'},scripts:{start:'node editor/server.mjs --workspace manuscripts',build:'node tools/build.mjs'}},null,2)+'\n';
  entries['README.md']=instructions;
  entries['.gitignore']='manuscripts/\nletter.html\nletter.pdf\noutput/\n';
  const manifest={schema:'contamination.portable-editor.v1',documents:documents?'explicitly selected current documents':'generic public starter documents',baseline:baseline?'explicitly selected original baseline':'not included',files:Object.fromEntries(Object.entries(entries).sort(([a],[b])=>a.localeCompare(b)).map(([name,bytes])=>[name,{sha256:hash(bytes),bytes:Buffer.byteLength(bytes)}]))};

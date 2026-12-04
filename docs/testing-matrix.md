@@ -5,15 +5,15 @@ Run `npm run browsers:install` once, then `npm run check`. Browser downloads and
 | Command | Scope |
 |---|---|
 | `npm run check:core` | Generated-file freshness, unit/packaging assertions, measured core coverage gates and exact-reference freshness |
-| `npm run test:matrix` | Simulator UI/export/offline/hosted suite, equation geometry, accessibility, writing-desk workflow and saved-Figure workflow in Chromium, Firefox and WebKit |
+| `npm run test:matrix` | Simulator UI/export/offline/hosted suite, equation geometry, accessibility, writing-desk workflow and saved-Figure and prose/preview-bridge workflows in Chromium, Firefox and WebKit |
 | `npm run test:editor` | Writing desk: explicit saves, browser recovery, conflicts, diffs, widgets, protected previews, exports, axe and four widths; uses public fixtures |
-| `BROWSER_ENGINE=chromium node test/editor-figure-browser.mjs` | Shared image/computed Figures, exact parameters, worker parity, audience edits, reviewer exports, axe and four widths; equivalent for firefox/webkit; uses synthetic fixtures |
+| `BROWSER_ENGINE=chromium node test/editor-figure-browser.mjs` | Shared image/computed Figures, exact parameters, static SVG/data parity, audience edits, reviewer exports, axe and four widths; equivalent for firefox/webkit; uses synthetic fixtures |
 | `BROWSER_ENGINE=firefox npm run test:matrix` | Select one engine; equivalent for chromium/webkit |
 | `npm run test:touch` | Phone/tablet touch profiles in Chromium and WebKit, trusted taps, slider drag and Chromium two-finger chart zoom |
 | `npm run test:coverage` | [Core measurement and denominator](testing-coverage.md) |
 | `npm run test:accessibility` | [Axe and structural/keyboard obligations](accessibility-testing.md), selected engine |
 
-CI runs core gates on Node 22, then three independent browser jobs with fail-fast disabled. Chromium/WebKit also run the touch profiles. Coverage and browser/accessibility receipts are retained as Actions artifacts. Pages checks the same full command before deploying.
+CI runs core gates on Node 22, then three independent browser jobs with fail-fast disabled. Chromium/WebKit also run the touch profiles. Coverage and browser/accessibility receipts are retained as Actions artifacts. Pages checks the same full command by default. Its explicitly selected static-preview option retains numerical/static/touch gates while keeping local-editor acceptance separate; see [review policy](review-policy.md).
 
 ## What the names mean
 

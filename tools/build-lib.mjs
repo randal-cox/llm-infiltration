@@ -85,6 +85,12 @@ for(const page of ['simulator','letter','simulator-review',...(typeof reviewerLe
     '__LICENSES__':licenses
   };
   for(const [token,value] of Object.entries(substitutions))html=html.replace(token,()=>value);
+  // The manuscript has no reader-facing software credits. Retain required
+  // notices for the code bundled in its HTML; these do not enter print/PDF.
+  if(letterPage){
+    const notices=licenseParts.filter(({name})=>name!=='vendor/dygraphs-LICENSE.txt').map(({name,text})=>({name,text:anonymous&&name==='LICENSE'?text.replace('Copyright (c) 2026 Randal Cox','Copyright (c) 2026 The authors (identities withheld for peer review)'):text}));
+    html=html.replace('</body>',()=>'<script type="application/json" data-software-notices>'+jsonSafe(notices)+'</script></body>');
+  }
   if(!/^<!doctype html>/i.test(html.trim()))html='<!doctype html>\n'+html;
   if(Object.keys(substitutions).some(token=>html.includes(token)))throw new Error(`Unfilled build token in ${page}`);
   if(!letterPage&&/letter\.html/.test(html))throw new Error('Simulator must not link to the letter.');

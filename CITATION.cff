@@ -9,7 +9,8 @@ authors:
   - family-names: Sagarin
     given-names: Brad J.
     orcid: "https://orcid.org/0000-0002-1419-9335"
-version: 0.0.0
+version: 0.1.0
+date-released: 2026-12-03
 repository-code: "https://github.com/randal-cox/llm-infiltration"
 url: "https://randal-cox.github.io/llm-infiltration/simulator.html"
 license: MIT

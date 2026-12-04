@@ -5,19 +5,25 @@ export function figureSVG({settings,plots,idPrefix='export',alt=''}) {
   const text=(x,y,s,extra='')=>`<text x="${x}" y="${y}" ${extra}>${esc(s)}</text>`;
   const line=(x1,y1,x2,y2,extra='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" ${extra}/>`;
   const settingsText=Object.entries(settings).map(([k,v])=>`${k}=${v}`).join('; ');
-  const single=plots.length===1,width=single?760:1440,height=single?690:1100;
+  const single=plots.length===1,width=single?760:1440,height=single?380:1100;
+  // A paper panel labels censored ordinates directly on its axis, without
+  // restoring the separate drawing-floor disclaimer removed by the author.
+  if(single&&plots[0].type==='pvalue'&&plots[0].data.some(row=>row.slice(1).some(values=>Array.isArray(values)&&values.some(value=>typeof value==='number'&&value<1e-12)))){
+    plots=[{...plots[0],y:[1e-12,Math.max(1.1e-11,plots[0].y[1])],censored:true}];
+  }
+  const screeningColor=single?'#a83c4f':'#913f71';
   const prefix=String(idPrefix).replace(/[^a-zA-Z0-9_-]/g,'-');
   const title=single?plots[0].title:'Contamination sensitivity explorer: four charts';
-  let svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="${prefix}-title ${prefix}-description"><title id="${prefix}-title">${esc(title)}</title><desc id="${prefix}-description">${alt?esc(alt)+' ':''}${single?esc(plots[0].title):'Population difference, Fisher p-value sampling percentiles, and directional rejection probabilities'}. ${esc(settingsText)}. Blue solid: no screening. Plum dashed: screening.</desc><metadata>${esc(JSON.stringify({version:'0.0.0',settings,ranges:plots.map(p=>({type:p.type,x:p.x,y:p.y}))}))}</metadata><rect width="${width}" height="${height}" fill="white"/><g font-family="Arial, sans-serif" font-size="15" fill="#26343e">`;
-  svg+=text(30,33,'Contamination sensitivity explorer','font-size="23" font-weight="bold"');
-  svg+=line(31,57,61,57,'stroke="#1766a3" stroke-width="2"')+text(70,62,'No screening')+line(210,57,240,57,'stroke="#913f71" stroke-width="2" stroke-dasharray="7 4"')+text(249,62,'Screening');
+  let svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="${prefix}-title ${prefix}-description"><title id="${prefix}-title">${esc(title)}</title><desc id="${prefix}-description">${alt?esc(alt)+' ':''}${single?'':'Population difference, Fisher p-value sampling percentiles, and directional rejection probabilities. '+esc(settingsText)+'. '}Blue solid: no screening. ${single?'Red':'Plum'} dashed: screening.</desc><metadata>${esc(JSON.stringify({version:'0.1.0',settings,ranges:plots.map(p=>({type:p.type,x:p.x,y:p.y}))}))}</metadata><rect width="${width}" height="${height}" fill="white"/><g font-family="Arial, sans-serif" font-size="15" fill="#26343e">`;
+  if(!single)svg+=text(30,33,'Contamination sensitivity explorer','font-size="23" font-weight="bold"');
+  if(!single)svg+=line(31,57,61,57,'stroke="#1766a3" stroke-width="2"')+text(70,62,'No screening')+line(210,57,240,57,'stroke="#913f71" stroke-width="2" stroke-dasharray="7 4"')+text(249,62,'Screening');
   plots.forEach((p,i)=>{
-    const ox=30+(i%2)*710,oy=92+Math.floor(i/2)*450, a={x:ox+83,y:oy+76,w:585,h:292};
+    const ox=30+(i%2)*710,oy=92+Math.floor(i/2)*450, a={x:ox+83,y:single?16:oy+76,w:585,h:292};
     const X=x=>a.x+(x-p.x[0])/(p.x[1]-p.x[0])*a.w;
     const Y=v=>a.y+a.h-(p.type==='pvalue'?(Math.log10(Math.max(1e-12,v))-Math.log10(p.y[0]))/(Math.log10(p.y[1])-Math.log10(p.y[0])):(v-p.y[0])/(p.y[1]-p.y[0]))*a.h;
-    const fmt=v=>p.type==='pvalue'?pAxisLabel(v):p.type==='difference'?`${Number(v.toFixed(1))} pp`:`${Number((v*100).toFixed(1))}%`;
-    svg+=text(ox,oy+18,p.title,'font-size="18" font-weight="bold"');
-    const captions=p.type==='difference'?['Population contrast: men minus women. Zero means equal rates.']:p.type==='pvalue'?['Median; ribbon: 10th–90th sampling percentiles (testable samples).','Log scale; values below 1e-12 drawn at the lower edge.']:['Significant in this direction / all samples.','Ribbon: pointwise 95% Wilson Monte Carlo interval.'];
+    const fmt=v=>p.type==='pvalue'?(single&&p.censored&&v===p.y[0]?'≤':'')+pAxisLabel(v):p.type==='difference'?`${Number(v.toFixed(1))} pp`:`${Number((v*100).toFixed(1))}%`;
+    if(!single)svg+=text(ox,oy+18,p.title,'font-size="18" font-weight="bold"');
+    const captions=single?[]:p.type==='difference'?['Population contrast: men minus women. Zero means equal rates.']:p.type==='pvalue'?['Median; ribbon: 10th–90th sampling percentiles (testable samples).','Log scale; values below 1e-12 drawn at the lower edge.']:['Significant in this direction / all samples.','Ribbon: pointwise 95% Wilson Monte Carlo interval.'];
     captions.forEach((s,j)=>svg+=text(ox,oy+41+j*18,s,'font-size="15" fill="#566775"'));
     svg+=`<defs><clipPath id="${prefix}-clip-${i}"><rect x="${a.x}" y="${a.y}" width="${a.w}" height="${a.h}"/></clipPath></defs>`;
     svg+=`<g clip-path="url(#${prefix}-clip-${i})">`;
@@ -27,7 +33,7 @@ export function figureSVG({settings,plots,idPrefix='export',alt=''}) {
     for(const v of p.type==='pvalue'?[.05,.01,.001]:p.type==='difference'?[0]:[.8])if(v>=p.y[0]&&v<=p.y[1])svg+=line(a.x,Y(v),a.x+a.w,Y(v),'stroke="#8998a4" stroke-dasharray="3 4"')+text(a.x+a.w-5,Y(v)-4,p.type==='difference'?'0':p.type==='pvalue'?String(v):'80%','text-anchor="end" font-size="15"');
     svg+=line(X(settings.f*100),a.y,X(settings.f*100),a.y+a.h,'stroke="#6a7781" stroke-dasharray="2 3"');
     for(let m=0;m<2;m++){
-      const color=m?'#913f71':'#1766a3';let segment=[];
+      const color=m?screeningColor:'#1766a3';let segment=[];
       const flush=()=>{
         if(!segment.length)return;
         const path=values=>'M'+values.map(([x,y])=>`${X(x).toFixed(3)},${Y(y).toFixed(3)}`).join(' L');
@@ -43,14 +49,7 @@ export function figureSVG({settings,plots,idPrefix='export',alt=''}) {
     svg+=text(a.x+a.w/2,a.y+a.h+48,'Incoming exogenous records (%)','text-anchor="middle"');
     const cy=a.y+a.h/2;svg+=text(ox+14,cy,p.type==='difference'?'Men − women (pp)':p.type==='pvalue'?'Two-sided p-value':'Probability',`text-anchor="middle" transform="rotate(-90 ${ox+14} ${cy})"`);
   });
-  if(single){
-    const words=('Settings: '+settingsText).split('; '),lines=[''];
-    for(const word of words){if((lines.at(-1)+'; '+word).length>85)lines.push(word);else lines[lines.length-1]+=(lines.at(-1)?'; ':'')+word;}
-    lines.forEach((s,i)=>{svg+=text(30,535+i*22,s,'font-size="15"');});
-    svg+=text(30,615,'Fixed incoming N; equal infiltration by group; source-only screening.','font-size="15"');
-    svg+=text(30,637,'Default human rates and N: Buss et al. (1992). Default allocation is assumed.','font-size="15"');
-    svg+=text(30,659,'doi:10.1111/j.1467-9280.1992.tb00038.x','font-size="15"');
-  }else{
+  if(!single){
     svg+=text(30,1022,`Settings: ${settingsText}`,'font-size="15"');
     svg+=text(30,1045,'Illustrative model. Fixed incoming N; equal infiltration by group; source-only screening. Fisher significance: p < α.','font-size="15"');
     svg+=text(30,1067,'Human defaults: Buss et al. (1992), doi:10.1111/j.1467-9280.1992.tb00038.x. Default equal group allocation is assumed.','font-size="15"');

@@ -26,6 +26,17 @@ await context.route(/^https?:\/\//,route=>{if(!route.request().url().startsWith(
 const page=await context.newPage(),saved=()=>page.waitForFunction(()=>document.getElementById('save-state').textContent.startsWith('Saved '),{},{timeout:15000});
 async function state(){return (await fetch(editor.url+'/api/state',{headers:{'X-Editor-Token':editor.token}})).json();}
 async function save(){await page.keyboard.press('ControlOrMeta+s');await saved();}
+async function stableBookmark(frame,y){
+  await page.waitForFunction(()=>document.getElementById('preview-state').textContent==='Current');
+  await frame.waitForFunction(y=>Math.abs(scrollY-y)<2,y);
+  // A newly ready preview can schedule an 80ms caret alignment. Observe the
+  // bookmark throughout that interval, rather than accepting its initial value.
+  const stable=await frame.evaluate(y=>new Promise(resolve=>{
+    const end=performance.now()+200;let unchanged=true;
+    const sample=()=>{unchanged=unchanged&&Math.abs(scrollY-y)<2;if(performance.now()>=end)resolve(unchanged);else requestAnimationFrame(sample);};sample();
+  }),y);
+  assert.ok(stable,'Reading bookmark moved after the caret-alignment debounce.');
+}
 async function audit(name){const result=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa','best-practice']).analyze();await fs.writeFile(path.join(out,`axe${name?'-'+name:''}.json`),JSON.stringify(result,null,2));assert.deepEqual(result.violations.map(v=>({id:v.id,impact:v.impact,targets:v.nodes.map(n=>n.target)})),[]);}
 async function exportFile(kind){
   await page.locator('#export').click();await page.locator('#export-kind').selectOption(kind);
@@ -76,16 +87,31 @@ try{
   await page.waitForFunction(()=>document.getElementById('save-state').textContent==='Unsaved changes');assert.match((await state()).documents.letter,/First in flight/);await page.waitForTimeout(1100);assert.match((await state()).documents.letter,/First in flight/);await save();
   await page.waitForFunction(value=>document.getElementById('letter-editor').value===value,newest);
   assert.equal((await state()).documents.letter,newest);await page.unroute('**/api/save');
-  // Opaque previews retain their position through valid saves and tab changes.
-  await page.waitForFunction(()=>document.getElementById('preview-state').textContent==='Current');await page.waitForTimeout(60);
-  preview=page.frames().find(frame=>frame.url().includes('/preview/letter?'));await preview.waitForLoadState();
-  await preview.evaluate(()=>scrollTo(0,500));await preview.waitForFunction(()=>scrollY===500);await page.waitForTimeout(60);
-  const navigation=page.waitForEvent('framenavigated',frame=>frame.url().includes('/preview/letter?'));
-  await page.locator('#letter-editor').fill(newest+'\nKeep the preview position.\n');await save();await navigation;
-  preview=page.frames().find(frame=>frame.url().includes('/preview/letter?'));await preview.waitForFunction(()=>Math.abs(scrollY-500)<2);
-  await page.locator('#model-tab').click();await page.waitForEvent('framenavigated',frame=>frame.url().includes('/preview/model?'));
-  const returnNavigation=page.waitForEvent('framenavigated',frame=>frame.url().includes('/preview/letter?'));await page.locator('#letter-tab').click();await returnNavigation;
-  preview=page.frames().find(frame=>frame.url().includes('/preview/letter?'));await preview.waitForFunction(()=>Math.abs(scrollY-500)<2);
+  // Saving while writing follows the current passage. A save from outside the
+  // writing panel instead preserves the reader's independently chosen bookmark.
+  await page.waitForFunction(()=>document.getElementById('preview-state').textContent==='Current');
+  preview=page.frames().find(frame=>frame.url().includes('/preview/letter?'));
+  await preview.evaluate(()=>scrollTo(0,0));await preview.waitForFunction(()=>scrollY===0);
+  const following=newest+'\nKeep the preview position.\n';
+  await page.locator('#letter-editor').fill(following);
+  let navigation=page.waitForEvent('framenavigated',frame=>frame.url().includes('/preview/letter?'));
+  await save();await navigation;
+  await page.waitForFunction(()=>document.getElementById('preview-state').textContent==='Current');
+  preview=page.frames().find(frame=>frame.url().includes('/preview/letter?'));
+  await preview.waitForFunction(()=>Array.from(document.querySelectorAll('article.letter p')).some(element=>{const rect=element.getBoundingClientRect();return element.textContent==='Keep the preview position.'&&rect.bottom>0&&rect.top<innerHeight;}));
+  await page.locator('#letter-editor').fill(following+'\nA later bookmark edit.\n');
+  await page.locator('#versions').focus();
+  // Let the input's 80ms caret-alignment debounce finish before deliberately
+  // setting a different reading position. That alignment is expected behavior.
+  await page.waitForTimeout(120);
+  await preview.evaluate(()=>scrollTo(0,500));await preview.waitForFunction(()=>scrollY===500);
+  await preview.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  navigation=page.waitForEvent('framenavigated',frame=>frame.url().includes('/preview/letter?'));
+  await page.locator('#save').click();await saved();await navigation;
+  preview=page.frames().find(frame=>frame.url().includes('/preview/letter?'));await stableBookmark(preview,500);
+  await Promise.all([page.waitForEvent('framenavigated',frame=>frame.url().includes('/preview/model?')),page.locator('#model-tab').click()]);
+  await Promise.all([page.waitForEvent('framenavigated',frame=>frame.url().includes('/preview/letter?')),page.locator('#letter-tab').click()]);
+  preview=page.frames().find(frame=>frame.url().includes('/preview/letter?'));await stableBookmark(preview,500);
   // Citation selection uses the bundled record list and writes a compilable marker.
   await page.locator('#letter-editor').focus();await page.locator('#letter-editor').evaluate(el=>el.setSelectionRange(el.value.length,el.value.length));
   await page.locator('#letter-editor-host [data-cmd="citation"]').click();

@@ -27,7 +27,9 @@
     <div class="writing-footer"><span id="word-count"></span><span>Markdown</span></div>
   </section>
   <section class="preview" aria-labelledby="preview-heading">
-    <div class="preview-bar"><h2 id="preview-heading">Preview</h2><button id="reload-preview" class="quiet" type="button" title="Reload the last saved preview" disabled>Reload preview</button><a id="open-explorer" class="preview-link" target="_blank" rel="noopener noreferrer" hidden>Open explorer</a><span id="preview-state" role="status">Opening…</span><span id="export-state" hidden></span></div>
+    <div class="preview-bar"><h2 id="preview-heading">Preview</h2><button id="reload-preview" class="quiet" type="button" title="Reload the last saved preview" disabled>Reload preview</button><a id="open-explorer" class="preview-link" target="_blank" rel="noopener noreferrer" hidden>Open explorer</a><span id="preview-state" role="status">Opening…</span><span id="export-state" hidden></span>
+      <div class="preview-tools" role="group" aria-label="Preview options"><button id="preview-anonymous" type="button" class="quiet" aria-pressed="false" title="Preview the wording for anonymous review">Anonymous</button><button id="preview-thumbnails" type="button" class="quiet" aria-pressed="false" title="Show a small figure beside each Figure reference">Thumbnails</button><button id="preview-original" type="button" class="quiet" aria-pressed="false" title="Highlight wording retained from the original saved draft, in matching sequences of at least three words">Original wording</button><span id="original-state" role="status" hidden></span></div>
+    </div>
     <p id="preview-error" class="preview-error" role="status" hidden></p>
     <iframe id="preview-frame" title="Letter preview" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
   </section>

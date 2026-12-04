@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import {createHash} from 'node:crypto';
 import {startEditor} from '../editor/server.mjs';
 import {FIGURE_DEFAULTS,parseFigureBlocks,serializeFigureBlock} from '../src/js-figure.mjs';
 import {audienceBlocks,selectAudience} from '../src/audience-text.mjs';
@@ -13,7 +14,11 @@ assert.ok(engines[engine]);
 const output=path.resolve(import.meta.dirname,'../test-results/editor-figures',engine);
 await fs.mkdir(output,{recursive:true});
 const workspace=await fs.mkdtemp(path.join(os.tmpdir(),'writing-desk-figures-'));
-const seed={letter:'# Figure writing fixture\n\n{anonymous public:"Author wording" | review:"Reviewer wording"}\n',model:'# Public model fixture\n\nTwo independent groups.\n'};
+const seed={letter:'# Figure writing fixture\n\n{anonymous public:"Author wording" | review:"Reviewer wording"}\n\nThe original sentence stays here. The revised sentence changes here.\n',model:'# Public model fixture\n\nTwo independent groups.\n'};
+const baseline={...seed,letter:seed.letter.replace('revised sentence','earlier sentence')},baselineFiles={};
+await fs.mkdir(path.join(workspace,'baselines'));
+for(const name of ['letter','model']){const file='initial-assistant-'+name+'.md';await fs.writeFile(path.join(workspace,'baselines',file),baseline[name]);baselineFiles[file]={sha256:createHash('sha256').update(baseline[name]).digest('hex')};}
+await fs.writeFile(path.join(workspace,'baselines','manifest.json'),JSON.stringify({schema:'contamination.manuscript-baseline.v1',originRevision:1,files:baselineFiles}));
 const pdfInputs=[];let failPDF=false;
 const editor=await startEditor({workspacePath:workspace,port:0,seedDocuments:seed,pdfProvider:{capability:()=>({available:true}),create:html=>{if(failPDF)throw new Error('Synthetic PDF provider failure.');pdfInputs.push(html);return Buffer.from('%PDF-1.7\nPublic UI fixture only.\n');}}});
 const browser=await engines[engine].launch({headless:true,...(engine==='chromium'&&process.env.BROWSER_EXECUTABLE?{executablePath:process.env.BROWSER_EXECUTABLE}:{})});
@@ -32,6 +37,16 @@ async function audit(name){const result=await new AxeBuilder({page}).withTags(['
 async function download(kind){await page.locator('#export').click();await page.locator('#export-kind').selectOption(kind);const [result]=await Promise.all([page.waitForEvent('download'),page.locator('#download-export').click()]);const target=path.join(output,result.suggestedFilename());await result.saveAs(target);return {name:result.suggestedFilename(),text:await fs.readFile(target,'utf8')};}
 try{
   await page.goto(editor.url+'/editor.html');await page.waitForFunction(()=>document.getElementById('save-state').textContent.startsWith('Saved '));
+  await page.waitForFunction(()=>document.getElementById('preview-state').textContent==='Current');
+  await page.locator('#preview-original').click();await page.locator('#original-state').filter({hasText:'Original version 1'}).waitFor();
+  let initialPreview=page.frames().find(frame=>frame.url().includes('/preview/letter?'));
+  const unchanged=await initialPreview.locator('mark.original-wording').allTextContents();assert.ok(unchanged.join('|').includes('The original sentence stays here'));assert.ok(!unchanged.join('|').includes('revised'));
+  assert.equal((await current()).revision,1);await page.locator('#preview-original').click();assert.equal(await initialPreview.locator('mark.original-wording').count(),0);
+  assert.equal(await page.locator('#preview-sync').count(),0);
+  await page.locator('#preview-anonymous').click();await page.waitForFunction(()=>document.getElementById('preview-state').textContent==='Current');
+  initialPreview=page.frames().find(frame=>frame.url().includes('/preview/letter?'));assert.ok(initialPreview.url().includes('audience=review'));assert.ok((await initialPreview.locator('article.letter').innerText()).includes('Reviewer wording'));assert.ok(!(await initialPreview.locator('article.letter').innerText()).includes('Author wording'));
+  await page.locator('#preview-original').click();await page.locator('#original-state').filter({hasText:'Original version 1'}).waitFor();await page.locator('#preview-original').click();
+  await page.locator('#preview-anonymous').click();await page.waitForFunction(()=>document.getElementById('preview-state').textContent==='Current');
   await atEnd();await open();
   await dialog().getByLabel('Label',{exact:true}).fill('fig:contrast');
   await dialog().getByLabel('Caption',{exact:true}).fill('A "quoted" caption | a shared {figure}');
@@ -70,30 +85,24 @@ try{
   figures=parseFigureBlocks(await source.inputValue());assert.equal(figures.length,3);assert.equal(figures[2].spec.renderer,'image');assert.equal(figures[2].spec.src,'data:image/png;base64,'+png);assert.equal(figures[2].spec.settings,undefined);await save();
   await atFigure(2);await open();assert.equal(await dialog().getByLabel('Figure source',{exact:true}).inputValue(),'image');assert.equal(await dialog().getByLabel('Caption',{exact:true}).inputValue(),'A normal image figure.');await dialog().getByRole('button',{name:'Cancel',exact:true}).click();
   // The published preview numbers both kinds, keeps references/alt/provenance,
-  // and recomputes the same saved recipe in an opaque iframe's local worker.
+  // and preserves the saved recipe without reader controls.
   await source.fill((await source.inputValue())+'\n\nSee {ref fig:contrast}, {ref fig:second}, and {ref fig:image}.\n');await save();
   await page.waitForFunction(()=>document.getElementById('preview-state').textContent==='Current');
   let preview=page.frames().find(frame=>frame.url().includes('/preview/letter?'));
-  for(const [label,number] of [['contrast',1],['second',2],['image',3]]){assert.match(await preview.locator('[id="fig:'+label+'"] figcaption').innerText(),new RegExp('^Figure '+number+'\\.'));assert.equal(await preview.locator('a.figure-ref[href="#fig:'+label+'"]').innerText(),'Figure '+number);}
-  assert.equal(await preview.locator('[id="fig:image"] img').getAttribute('alt'),'A public one-pixel test image.');assert.match(await preview.locator('[id="fig:contrast"] figcaption').innerText(),/Public test author/);
-  const live=preview.locator('[id="fig:second"]'),svgBefore=await live.locator('svg').evaluate(svg=>svg.outerHTML),dataBefore=await live.locator('.figure-data table').innerText(),recipeBefore=await live.locator('[data-figure-recipe]').textContent();
+  for(const [label,number] of [['contrast',1],['second',2],['image',3]]){assert.match(await preview.locator('[id="fig:'+label+'"] figcaption').innerText(),new RegExp('^Figure '+number+'\\s'));assert.equal(await preview.locator('a.figure-ref[href="#fig:'+label+'"]').innerText(),'Figure '+number);}
+  assert.equal(await preview.locator('[id="fig:image"] img').getAttribute('alt'),'A public one-pixel test image.');assert.match(await preview.locator('[id="fig:contrast"] .figure-caption-text').innerText(),/Public test author/);
+  assert.equal(await preview.locator('.document-figures > figure').count(),3);assert.equal(await preview.locator('a.figure-thumbnail:visible').count(),0);
+  await page.locator('#preview-thumbnails').click();assert.equal(await preview.locator('a.figure-thumbnail:visible').count(),3);
+  const reference=preview.locator('a.figure-ref[href="#fig:second"]');await reference.focus();await preview.locator('.figure-hover-preview').waitFor({state:'visible'});assert.match(await preview.locator('.figure-hover-preview').innerText(),/Figure 2/);await page.keyboard.press('Escape');await preview.locator('.figure-hover-preview').waitFor({state:'hidden'});
+  await reference.click();assert.ok(await preview.locator('[id="fig:second"]').evaluate(figure=>figure.getBoundingClientRect().top<innerHeight&&figure.getBoundingClientRect().bottom>0));
+  await page.locator('#preview-thumbnails').click();assert.equal(await preview.locator('a.figure-thumbnail:visible').count(),0);
+  await atFigure(0);await source.press('ArrowRight');await page.waitForTimeout(150);assert.ok(await preview.locator('[id="fig:contrast"]').evaluate(figure=>figure.getBoundingClientRect().top<innerHeight&&figure.getBoundingClientRect().bottom>0));
+  const figure=preview.locator('[id="fig:second"]'),recipeBefore=await figure.locator('[data-figure-recipe]').textContent(),dataBefore=await figure.locator('[data-figure-values]').textContent();
+  assert.equal(await preview.locator('.document-figure button, .figure-parameters, .figure-data').count(),0);
   assert.match(await preview.locator('[id="fig:contrast"] svg desc').textContent(),/Two contrasts across the infiltration range/);
-  const starting=await live.evaluate(figure=>{const svg=figure.querySelector('svg').outerHTML;figure.querySelector('[data-recompute-figure]').click();return {status:figure.querySelector('[data-figure-status]').textContent,unchanged:figure.querySelector('svg').outerHTML===svg};});assert.deepEqual(starting,{status:'Computing…',unchanged:true});
-  await live.locator('[data-figure-status]').filter({hasText:/^Current$/}).waitFor({timeout:15000});assert.equal(await live.locator('svg').evaluate(svg=>svg.outerHTML),svgBefore);assert.equal(await live.locator('.figure-data table').innerText(),dataBefore);assert.equal(await live.locator('[data-figure-recipe]').textContent(),recipeBefore);assert.match(await live.locator('svg desc').textContent(),/Directional rejection frequencies/);
-  // A DevTools throttle is a bounded responsiveness probe, not an old-hardware claim.
-  if(engine==='chromium'){
-    const probe={scope:'Chromium DevTools desk-target CPU throttle; not a measurement of older hardware',requestedRate:4,N:202,reps:500};let cdp;
-    try{cdp=await context.newCDPSession(page);await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});probe.applied=true;}catch(error){probe.applied=false;probe.reason=error.message;}
-    if(probe.applied){
-      try{
-        const snapshot=await live.locator('svg').evaluate(svg=>svg.outerHTML);await live.locator('[data-recompute-figure]').evaluate(button=>button.click());
-        const text=(await source.inputValue())+'\nA public responsiveness probe.\n',started=performance.now();await source.fill(text);probe.inputMilliseconds=performance.now()-started;
-        probe.statusAfterInput=await live.locator('[data-figure-status]').innerText();probe.staticSnapshotVisible=await live.locator('svg').evaluate((svg,before)=>svg.outerHTML===before,snapshot);assert.equal(probe.staticSnapshotVisible,true);
-        await save();assert.equal((await current()).documents.letter,text);probe.saved=true;await page.waitForFunction(()=>document.getElementById('preview-state').textContent==='Current');preview=page.frames().find(frame=>frame.url().includes('/preview/letter?'));assert.equal(await preview.locator('[id="fig:second"] svg').evaluate(svg=>svg.outerHTML),snapshot);
-      }finally{await cdp.send('Emulation.setCPUThrottlingRate',{rate:1});await cdp.detach();}
-    }
-    await fs.writeFile(path.join(output,'cpu-probe.json'),JSON.stringify(probe,null,2)+'\n');
-  }
+  assert.match(await figure.locator('svg desc').textContent(),/Directional rejection frequencies/);
+  await page.locator('#preview-thumbnails').click();await page.locator('#preview-thumbnails').click();
+  assert.equal(await figure.locator('[data-figure-recipe]').textContent(),recipeBefore);assert.equal(await figure.locator('[data-figure-values]').textContent(),dataBefore);
   await audit('rendered-figures');
   // Paired Figures may share a label because only one audience is rendered.
   // Edit a decoded JSON field, preserving its sibling literal byte for byte.
@@ -129,5 +138,5 @@ try{
   const pdf=await download('reviewer-pdf');assert.equal(pdf.name,'letter-review.pdf');assert.ok(pdf.text.startsWith('%PDF-'));assert.equal(pdfInputs.length,1);assert.ok(pdfInputs[0].includes('Reviewer wording'));assert.ok(!pdfInputs[0].includes('Author wording'));
   failPDF=true;await page.locator('#export').click();await page.locator('#export-kind').selectOption('reviewer-pdf');await page.locator('#download-export').click();await page.locator('#export-error').waitFor({state:'visible'});assert.match(await page.locator('#export-error').innerText(),/Download Reviewer letter \(\.html\) and print that copy/);
   assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
-  console.log(`Figure editor checks passed (${engine}): shared Figure grammar, Draft fields, exact parameters, explicit Apply/Save, cancel/reset, mixed images/JS, numbering/references, deterministic local-worker refresh, bounded errors, reviewer exports, accessibility and four widths. PDF transport uses an injected provider.`);
+  console.log(`Figure editor checks passed (${engine}): shared Figure grammar, Draft fields, exact parameters, explicit Apply/Save, cancel/reset, mixed images/JS, numbering/references, end figures, thumbnail/hover navigation, original-wording highlights, bounded errors, reviewer exports, accessibility and four widths. PDF transport uses an injected provider.`);
 }finally{await context.close();await browser.close();await editor.close();await fs.rm(workspace,{recursive:true,force:true});}

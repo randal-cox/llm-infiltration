@@ -61,3 +61,12 @@ test('one manuscript produces public and reviewer wording with omissions and thi
   for(const html of [out.letterHTML,out.reviewerLetterHTML,out.simulatorHTML,out.reviewerHTML])assert.ok(!html.includes('{anonymous'));
   await assert.rejects(renderDocuments({letter:'# Letter\n\n{anonymous public:"Only one variant"}',model:'# Model'}),/Audience wording/);
 });
+
+test('paper previews omit reader software chrome and select anonymous model wording',async()=>{
+ const documents={letter:'# Public paper fixture\n\n{anonymous public:"Synthetic Author¹.\\n\\n¹ Example Institution" | review:""}\n\nA claim {cite doi:10.1111/j.1467-9280.1992.tb00038.x}.\n\n{cite endnote}',model:'# Model\n\n{anonymous public:"Public model wording." | review:"Reviewer model wording."}'};
+ const result=await renderDocuments(documents);
+ assert.ok(!result.letterHTML.includes('<footer>'));assert.ok(!result.letterHTML.includes('<summary>Software licenses</summary>'));assert.ok(!result.letterHTML.includes('requires author approval'));
+ assert.ok(result.letterHTML.includes('access-settings="off"'));assert.ok(result.letterHTML.includes('data-software-notices'));
+ assert.ok(result.letterHTML.includes('Synthetic Author¹'));assert.ok(!result.reviewerLetterHTML.includes('Synthetic Author¹'));
+ assert.ok(result.reviewerModelHTML.includes('Reviewer model wording.'));assert.ok(!result.reviewerModelHTML.includes('Public model wording.'));
+});

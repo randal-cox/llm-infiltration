@@ -1,6 +1,6 @@
 # Short manual acceptance for Initial Exploration
 
-Current evidence: actual VoiceOver reading and physical touch hardware remain **not verified**. Revisit with Randal on Sunday; the Preview stays 0.0.0 until the author accepts the 0.1.0 manuscript and software.
+Current evidence: actual VoiceOver reading and physical touch hardware remain **not verified**. The author accepted the 0.1.0 prose on December 3, 2026 and authorized release after software cleanup/checks. These unobserved device tasks remain explicit coverage limits for Initial Exploration; no critical reported failure is accepted or concealed. Revisit them in a later real-device session.
 
 Record the tested commit, date, observer, OS, browser version, screen reader/device, each task result and any limitation. A failure is a finding to fix, not a box to tick.
 
