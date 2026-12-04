@@ -17,6 +17,7 @@ export async function createPDF(html){
   if(typeof html!=='string'||!html.includes('<!doctype html>'))throw new Error('The letter could not be prepared for PDF.');
   const browser=await executable();if(!browser)throw new Error('Use Print / PDF, or install Chrome/Chromium for direct download.');
   const directory=await fs.mkdtemp(path.join(os.tmpdir(),'writing-desk-pdf-'));
+  let processResult;
   try{
     const input=path.join(directory,'letter.html'),output=path.join(directory,'letter.pdf');
     const policy="default-src 'none'; script-src 'none'; style-src 'unsafe-inline' data:; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
@@ -26,8 +27,14 @@ export async function createPDF(html){
     await fs.writeFile(input,prepared,{mode:0o600});
     const args=['--headless','--disable-gpu','--no-first-run','--no-default-browser-check','--disable-extensions','--disable-sync','--disable-background-networking','--disable-component-update','--disable-breakpad','--no-pdf-header-footer','--print-to-pdf='+output,'--user-data-dir='+path.join(directory,'profile'),'--timeout=10000','--virtual-time-budget=1500',pathToFileURL(input).href];
     if(process.env.CI==='true')args.unshift('--no-sandbox');
-    await execute(browser,args,{timeout:30000,maxBuffer:65536,windowsHide:true});
+    processResult=await execute(browser,args,{timeout:30000,maxBuffer:65536,windowsHide:true});
     const buffer=await fs.readFile(output);if(!buffer.subarray(0,5).equals(Buffer.from('%PDF-')))throw new Error('Invalid PDF');return buffer;
-  }catch(cause){throw new Error('The PDF could not be created. Try Print / PDF instead.',{cause});}
+  }catch(cause){
+    const error=new Error('The PDF could not be created. Try Print / PDF instead.',{cause});
+    // Chrome can exit successfully without writing a PDF. Retain its output for
+    // callers' internal diagnostics in that case too; the HTTP API redacts it.
+    if(processResult){error.stdout=processResult.stdout;error.stderr=processResult.stderr;}
+    throw error;
+  }
   finally{await fs.rm(directory,{recursive:true,force:true});}
 }
