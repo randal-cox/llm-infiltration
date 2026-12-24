@@ -8,6 +8,8 @@ Kind: Randal-selected planning review; feedback requested
 
 **Full sketch:** [doc-inator-plan.md](../docs/doc-inator-plan.md). This single-file copy is the current review document; the split copies below remain as the initial handoff record.
 
+**Author decisions:** [the later update](contamination-0012-doc-inator-author-decisions.md) changes the early sequence to Commons adoption, doc.inator identity and LLM Contamination as the first real project, with Copy Frozen and corrected asset ownership. Review the current plan against those decisions.
+
 Randal explicitly asks: “Please send the doc.inator sketch off to claude for comment and feedback.” Here is the full selected sketch, split into two ordinary mailbox files to keep each below the mailbox's size limit:
 
 - [Part 1: product, ownership, project model, hierarchical navigator, Cite material storage, live linked objects, profiles and Draft primitives](contamination-0009-doc-inator-sketch-part-1.md).

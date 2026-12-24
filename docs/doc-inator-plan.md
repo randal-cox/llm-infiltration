@@ -2,15 +2,17 @@
 
 Architecture and delivery sketch — 24 December 2026
 
-Review copy selected by Randal for Claude. Local absolute paths and the identifying manuscript link/title are omitted. The design proposals are unchanged. Since drafting, Stage 0 has completed locally; activation and release remain separate. See the [review request](../messages/contamination-0008-doc-inator-review.md) for questions and scope.
+Review copy selected by Randal for Claude, updated with Randal's decisions on Commons adoption, the doc.inator identity, the first real project, asset ownership and Copy Frozen. Local absolute paths and the identifying manuscript link/title are omitted. Stage 0 has completed locally; subsequent architecture adoption, activation and release remain separate. See the [review request](../messages/contamination-0008-doc-inator-review.md) for questions and scope.
 
-This sketch connects the contamination writing desk, the newer Draft editor, the shared citation/evidence PRD, and the NASCRAG manuscript requirements. It proposes a product direction and a build sequence. It does not replace the existing citation contract or start a new platform implementation. Existing planning uses both **doc.inator** and **docs.inator**; this document uses the former as a working name.
+This sketch connects the contamination writing desk, Commons, the newer Draft editor, the shared citation/evidence PRD, and the NASCRAG manuscript requirements. It proposes a product direction and a build sequence. It does not replace the existing citation contract or start a platform migration by itself. **doc.inator** is the intended host identity; the repository and workspace naming transition is an early delivery step.
 
 ## 1. The product
 
 doc.inator is a workspace for writing, reviewing, and publishing a **project made of related documents**. A project can become a scientific submission, an adventure packet, a book, a report, or a collection of related publications. Its documents share assets, references, reusable objects, formatting profiles, and a recoverable history.
 
-The contamination writing desk is the first working implementation of that host: multiple text buffers, deliberate saved versions, comparison and restoration, anonymous variants, parameterized Figures, and HTML/PDF output. Draft supplies the reusable writing surface. The next step is to extract the host contracts and replace article-specific assumptions with a small project model.
+The contamination writing desk proves the starting behavior: multiple text buffers, deliberate saved versions, comparison and restoration, anonymous variants, parameterized Figures, and HTML/PDF output. Draft supplies the reusable writing surface. The next step is to adopt Commons as the host foundation, establish the doc.inator identity, and turn **LLM Contamination into its first real project**. This is a migration of useful work, not a replacement demonstration that drops the difficult parts.
+
+The first project must reproduce the current writing desk, scientific exploration, frozen manuscript figures, history and exports within the new infrastructure. A simulation can occupy a live interactive project tab; the manuscript can use a fixed, noninteractive snapshot captured from that same simulation through **Copy Frozen**. The general project model follows from making this real workflow work.
 
 The first useful product should let Randal write and produce dependable documents locally. Collaboration, broader publishing, and additional analyses can attach to that working product through explicit interfaces.
 
@@ -23,8 +25,21 @@ There is substantial prior work, rather than one consolidated doc.inator product
 - Shared citation/evidence PRD (Cite: `docs/design/shared-citation-evidence-prd.md`): source materials, citation assessments, human responsibility, attribution, and ownership across products.
 - Draft document settings (`docs/document-settings.md`): document-level formatting, numbering, placement, and proposed publication profiles.
 - CMS PRD (Draft: `docs/cms-inator-prd.md`): content collections, people, permissions, annotation, revision history, and publication.
+- Commons foundations: `docs/standards/reuse-before-invention.md`, `product-shells.md`, `workspace-actions.md`, and `settings-and-workspace-transactions.md`, with their package and laboratory contracts. The bounded source inspection used the Commons working checkout based at `c802bb4d58337c56207278b485c7a990923b4441`, with local changes present; this identifies planning context, not a fully pinned release. Implementation must inspect and pin the then-current accepted contracts before adoption.
 
 The shared scientific citation contract should remain authoritative for that workflow. This plan supplies the larger document-workspace context.
+
+### Commons adoption and identity come early
+
+Commons is the application foundation, rather than a later visual cleanup. Use its standard application shell, Workspace capability registry, navigation, dialogs, action controls, identity, errors, backup/restore and configuration transactions where they apply. Product code supplies document/scientific meaning and durable adapters; it does not clone shared infrastructure. Inspect the applicable standard, package, laboratory and proven consumers before inventing a replacement. Missing broadly useful behavior becomes a proposed Commons extension with conformance tests.
+
+Adopt capabilities through the supported tooling, exact repository-owned package archives, lockfile and thin adapters. Prove a clean installation without a live sibling checkout. Adopt shared runtime and job contracts as needed: durable background work must not introduce a second scheduler or lease authority. A core-writing release need not activate every optional Commons service.
+
+Map the existing durable writer into Commons transaction and backup contracts before proposing a storage replacement. Shared transaction semantics do not require a second authoritative history or an automatic move of all files into browser storage. Keep one revision authority, preserving the current save/conflict/recovery guarantees through the selected persistence adapter.
+
+The doc.inator name must become visible in the host/workspace identity and maintainer role early. The mechanics of evolving this repository versus creating a separate host remain an explicit naming decision. Review existing links, deployed scientific pages, software citations and release identities before a repository or destination change. No remote rename occurs merely because this sketch is updated.
+
+The standalone journal deliverables retain their separate contract: the contamination simulator remains a detached/offline HTML artifact, the reviewer variant remains generated from the same scientific source, and the simulator never links to the letter. Commons belongs to the authoring host; it does not become a journal reader's runtime prerequisite.
 
 ## 2. What the event manuscript reveals
 
@@ -48,9 +63,10 @@ The event manuscript and scientific letter should exercise the same core contrac
 
 | Component | Its contribution | What doc.inator needs from it |
 | --- | --- | --- |
-| **Draft** | Editing one text; block forms; equations; references; citations; typography; proofreading; comparison and merge UI; host events | Public editor, block, selection, source-map, decoration, and rendering contracts. Host-owned saving and review records. |
+| **Commons** | Standard application shell, Workspace capabilities, transactions, dialogs/actions, lifecycle, diagnostics, backup and applicable runtime/job contracts | Early capability adoption and conformance; extend the shared contracts for the new project navigator instead of introducing parallel product infrastructure. |
+| **Draft** | Editing one text; block forms; equations; references; citations; typography; proofreading; comparison and merge UI; host events | Public editor, block, selection, source-map, decoration, rendering and host-backed asset-picker/chip contracts. Host-owned saving, assets and review records. |
 | **Cite** | Implemented bibliographic identity and citation rendering; the shared PRD proposes richer material bindings and evidence-assessment integration | Stable references and the proposed authorized source projections for a particular citation use or assessment. |
-| **doc.inator** | Project documents, assets and bindings, saved project versions, publication bundles, document profiles, review coordination, and output | The application host assembled from the existing desk, rather than another editor implementation. |
+| **doc.inator** | Project documents, interactive workbenches, assets and bindings, saved project versions, frozen artifacts, publication bundles, profiles and review coordination | A Commons application host assembled from the existing desk, with LLM Contamination as its first real project. |
 | **CMS** | Its assigned content-management role includes collections, tags/taxonomies, media, search, saved selections, curation, identities/audiences, permissions, and publishing. The inspected checkout demonstrates an early local content/access simulator; the broader interfaces still need owner agreement | Reusable content-management contracts and adapters. A selected document version can participate in a larger content collection and its publishing process. |
 | **Book** | Summaries, dossiers, entity/place/time indexes, questions and payoffs, emotional analysis, consistency findings, and source-linked inspection | Optional analysis adapters returning revision-bound findings. Writing and export work without running those analyses. |
 | **Shared services** | Applicable model execution, jobs, identity, contributor/decision records, and diagnostics | Adapt established contracts where they fit; avoid a second person registry, model scheduler, or secret store for each review tool. |
@@ -76,7 +92,9 @@ A manuscript claim, a character stat block, and a handout can share those facili
 
 ### A hierarchical, mixed-type navigator on the left
 
-The left-hand tabs form a project navigator, not merely a list of Markdown documents. A node can be a document, a collection of support files, an individual asset, a dataset, a form/schema or filled record, a saved selection, a review workspace, or a delivery job. Collections can be nested and can contain different object types.
+The left-hand tabs form a project navigator, not merely a list of Markdown documents. A node can be a document, an interactive simulation/workbench, a collection of support files, an individual asset, a dataset, a form/schema or filled record, a saved selection, a review workspace, or a delivery job. Collections can be nested and can contain different object types.
+
+This Google Docs-like side organization is a **new Commons interface contribution**, not the existing default Inator navigation strategy. Keep the shared application shell and Workspace utility navigation; add the project navigator within the work area through a proposed reusable Commons contract. Its host supplies node types, hierarchy, selection and authorized renderers. The shared interaction should cover keyboard/tree semantics, focus, responsive collapse, view disposal and selection persistence. Existing products need not be globally converted to a tree. Prove it first with the contamination workspace and the event fixture, then offer it for other Commons consumers rather than claiming a mature shared API prematurely.
 
 For example:
 
@@ -93,13 +111,17 @@ Project
     Maps                               fixed-page assets
   Data
     Measurements.csv                   dataset
+  Explorations
+    Contamination simulator            interactive workbench
+  Frozen objects
+    Figure candidate                   retained snapshot and recipe
   Review                               comments / assessments
   Delivery
     Journal submission                 saved delivery job
     Printer packet                     saved delivery job
 ```
 
-Selecting a node opens its appropriate surface: a document editor, collection view, source/PDF viewer, dataset preview, structured form, review view, or job configuration. Unsupported formats can still have accurate metadata and an explicit open/download action. Do not force every object through a Markdown textarea or make a universal spreadsheet/forms editor a prerequisite.
+Selecting a node opens its appropriate surface: a document editor, interactive workbench, collection view, source/PDF viewer, dataset preview, structured form, review view, or job configuration. Unsupported formats can still have accurate metadata and an explicit open/download action. Do not force every object through a Markdown textarea or make a universal spreadsheet/forms editor a prerequisite.
 
 The same canonical object can appear through several collections, saved selections, or links without being copied. Its stable identity survives moving it in the navigator. Navigation containment, inclusion in a selection, reference/dependency relationships, and access rules are distinct. Moving a confidential file into another collection must not silently publish it or authorize model processing.
 
@@ -147,6 +169,8 @@ Old saved versions and exported packets keep their earlier handouts. An optional
 
 This same relationship applies to a character sheet, scoring form, shared methods passage, table, figure, or reusable disclosure. Copying an object and linking to it must be distinct author actions.
 
+The same source can also offer **Copy Frozen**. A live handout reference follows its canonical working source; a frozen handout or table points to an explicitly captured revision and its retained publication rendition. Subsequent source edits affect live authoring views and leave that snapshot alone. Use one object/binding model with explicit live or frozen semantics, not a separate copy mechanism invented for each object type. Section 8 describes the capture contract, beginning with the interactive simulator.
+
 Draft should own generic reference/embed authoring and preview interactions. The host resolves the target, its revision, and the reader's permission. Numbering, thumbnail, hover/focus preview, navigation, and export should resolve the same target. Embedded previews need their own rendering namespace so repeated previews do not duplicate HTML IDs. Missing targets and circular inclusion must be reported visibly and bounded.
 
 An authoring preview may use current working buffers. A publication export uses a saved project revision. That distinction needs a quiet, meaningful state indicator whenever the two differ.
@@ -174,7 +198,7 @@ Profiles and delivery recipes should be versioned and pinned by saved projects o
 
 Keep ordinary writing uncluttered. Structured forms belong in a Blocks dialog or inspector. The main workspace can expose document tabs/outline, text, a preview, and a compact path to versions, review, and export.
 
-### Boxes and content icons belong in Draft
+### Draft authors blocks; hosts own icon and asset collections
 
 Keep Randal's requested `{box …}` / `{box end}` wrapper. I recommend distinguishing semantic purpose from optional appearance, still as a proposal for Draft:
 
@@ -188,7 +212,11 @@ The genre pack declares purposes such as read-aloud, referee note, handout, warn
 
 The shared parser/serializer, form, Tidy representation, source anchors, rendering, and preservation of unknown options belong to Draft. Print behavior includes an explicit policy for keeping short boxes together and splitting long boxes with a continuation treatment. A box longer than a page must not be clipped or force a blank-page loop.
 
-Content icons need a similarly small semantic registry and quick picker. The genre pack declares cue meanings. Store the cue's name and an accessible label; the profile supplies the SVG or other presentation. Support keyboard insertion, grayscale printing, and a text equivalent. A time-critical hint is manuscript content; an unresolved editorial comment is a different object and should not share its publication behavior accidentally.
+Content icons and image collections are owned outside Draft, by the host, genre pack or asset library. Draft provides the generic insertion/picker interface and stores the selected reference with an accessible label. The host supplies authorized choices, meanings, revisions and publication renditions; the profile maps those choices to appearance. Draft must not acquire an independent icon catalog or asset store.
+
+If a project tab or collection contains many images, **Browse project assets** in Draft should make them easy to select through thumbnails, search/filtering and keyboard access. Selecting a preview resolves a stable asset/revision and the intended publication rendition, rather than pasting a browser-local URL or accidentally using a low-resolution thumbnail. Alt text, caption, credit and provenance remain ordinary Figure fields. This host-backed picker and the Box/reference/chip facilities are high-priority shared Draft work, developed alongside the first project.
+
+Support grayscale printing and a text equivalent for content cues. A time-critical hint is manuscript content; an unresolved editorial comment is a different object and should not share its publication behavior accidentally.
 
 ### Repeated forms
 
@@ -295,6 +323,27 @@ Add later acceptance fixtures for an unchanged-size 11×17 map; two character te
 
 The useful abstraction is a versioned recipe producing an inspectable artifact. A chart is the first instance. Others include a computed table, character totals, a scoring summary, a diagram, an emotional-trajectory plot, or a methods/result summary backed by selected data.
 
+### Explore in a tab; Copy Frozen into the manuscript
+
+The first implementation comes from the real contamination workflow:
+
+1. Open the interactive contamination simulation in a project tab. Explore response rates, infiltration, detection, sample size and the resulting charts using the existing scientific engine.
+2. Choose the result/chart to capture and press **Copy Frozen**. Capture the matching parameters, input revisions and completed result, including the selected presentation/zoom where relevant.
+3. Retain an immutable snapshot in the project, then copy a structured chip/fragment referencing it. A copy failure must not lose a successfully saved snapshot. A pending, failed or mismatched computation cannot masquerade as the captured result.
+4. Paste the chip into a Draft manuscript. It uses normal Figure semantics for label, number, alt text, caption, placement, cross-references and preview. The chip is an editing representation of durable source, not a second authoritative document tree or a new unrelated Figure grammar.
+5. Preview and export a **noninteractive static figure** from that retained snapshot. The author can keep exploring the simulation tab without changing the manuscript's parameters, result or image.
+6. Inspect the snapshot or open its recipe as a new working exploration. Updating the manuscript requires an explicit replacement snapshot and saved manuscript revision; old versions retain their earlier figure.
+
+The capture envelope binds the source object and revision, full-precision parameters, input/dependency revisions, seed and sampling settings where applicable, engine/renderer identity, resolved data, static rendition, presentation settings, and provenance. The host owns durable artifacts and permissions. Draft owns the chip/form/reference interaction. Clipboard formats and the exact source spelling remain contract decisions with Draft; a portable textual representation and explicit dependency transfer must make the object survive saving, reopening and authorized export.
+
+The frozen image and resolved result must exist, not merely a recipe that will be rerun next time. A missing historical artifact is reported as missing; a new computation has a new build identity. Caption/layout changes can remain normal manuscript edits without mutating the captured scientific result. Do not add Parameters, Chart data or Recompute panels to the reader's manuscript merely because its source tab is interactive.
+
+### One capture contract, several object types
+
+Use the same binding/capture facilities for a handout, table, selected image revision, form-derived sheet or shared passage. A live binding follows its authorized working source; **Copy Frozen** creates a stable snapshot. Fixed content and a selected fixed rendition must be distinguished in the object record: a retained plot SVG is already a resolved rendition, while a frozen handout may bind both its content revision and a profile-specific PDF. Do not hide those differences behind a generic screenshot.
+
+Freezing does not declassify an object. Its derived data, preview and metadata retain the source's relevant restrictions until the author explicitly selects an allowed publication/export. Public output contains the selected rendition and approved metadata, not the entire internal capture record or linked workbench. A clipboard reference grants no additional ability to read an unselected tab or confidential source. A linked image picker can return a pinned asset without copying it into an unrelated store.
+
 Keep these properties from the current implementation:
 
 - Ordinary Figure semantics for caption, alt text, label, references, placement, and preview.
@@ -303,7 +352,7 @@ Keep these properties from the current implementation:
 - Reproducible inputs, including seeds where relevant.
 - A static artifact for publication and readers who execute no code.
 
-The current desk saves recipes in history; it does **not** durably retain every resolved result per revision. A future artifact store and computation receipts should make that explicit extension. A cache entry is not a publication record.
+The current desk saves recipes in history; it does **not** durably retain every resolved result per revision. Durable snapshot/artifact retention becomes an explicit first-project requirement of Copy Frozen. A cache entry is not a publication record. Import available historical artifacts as such; do not retroactively label a current rerender as an original retained output.
 
 Distinguish a fresh computation from redisplaying an accepted artifact. A new global simulator setting must not change a paper's saved Figure. Renderer upgrades should not silently rewrite an older accepted result.
 
@@ -356,33 +405,52 @@ A published project can carry a curated interactive history. Publishing a paper 
 
 ## 11. A proportionate delivery sequence
 
-These are capability increments, with parallel tracks after the local workspace exists. A basic local ZIP and delivery manifest can ship in Stage 1; the first NASCRAG printer recipe can grow alongside Stage 2. Neither waits for model analysis, collaborative editing, or a deployed CMS.
+The early sequence is **Commons and doc.inator identity → LLM Contamination as the first real project → additional profiles and review workflows**. The current work is the migration target, not a disposable precursor. Adopt shared infrastructure while keeping that vertical workflow usable; do not make a universal asset/forms platform a prerequisite to importing it. High-priority Draft Box, host-backed asset-picker, reference and chip work can proceed alongside Stages 1–2.
+
+A basic local ZIP and delivery manifest belong in the first project's parity. More elaborate NASCRAG printer recipes grow with the event profile. Neither basic writing nor local delivery waits for model analysis, collaborative editing, or CMS publication activation.
 
 | Stage | Usable result | Observable completion |
 | --- | --- | --- |
-| **0. Close the current Draft adoption** | The writing desk uses the newer pinned editor and shared grammar while preserving its working scientific Figures, joint saves, anonymous output, and PDF path. | Synthetic workflows, affected browser/export checks, build freshness, and required independent reviews pass. Activation and release are recorded separately. |
-| **1. Extract the local document workspace** | Open a project with a hierarchical mixed-type navigator, documents, support-file collections, dataset previews, forms/records, one authoritative history, and pinned settings. Write, save, compare, restore, reopen, and export. | Synthetic scientific and event projects survive recovery, save races, stale windows, and restore. Different node types open the intended surfaces. Asset/material identities follow the shared Cite contract; saved source and output identities agree. |
-| **2. Deliver two profile families** | A scientific letter/article starter and the bounded NASCRAG seven-page packet, with Box/icon controls and live handout previews. | The packet's required TOC/header/column behavior passes actual page inspection; short/long boxes, handouts, forms and two repeated sheets fit. Unsaved handout previews update while an older saved export stays fixed. The scientific fixture retains equations, citations, end Figures, and reviewer variants. Advanced pagination remains explicitly deferred. |
-| **3. Pilot accountable assessment and repair** | Review a selected passage with chosen evidence; inspect findings; accept or revise a suggestion; preserve its attribution. | Unauthorized tabs/sources are excluded. Payload/result/decision are linked. Edits make old findings stale. One scientific citation check and one scene-consistency check work end to end. This can develop alongside profile work after Stage 1; it does not yet claim completion of the shared final-human-review workflow. |
-| **4. Connect collaboration and CMS** | Coauthors/reviewers annotate and propose changes; named CMS selections produce authorized document bundles and publications. | Access, identity, conflicts, branch/merge, retention, and selected publication are tested with the intended host. Private material does not appear in previews, search, or derived output for other audiences. |
-| **5. Expand recipient-specific delivery recipes** | More capable journal/coauthor/printer packages with selected contents, manifests, requested copy counts, names, and clear job tickets; basic local delivery already works in the earlier increments. | Saved jobs retain their actual artifacts and effective instructions. NASCRAG initially splits color only in single-sided handouts and keeps duplex jobs whole. Map-size preservation, tent imposition, stock grouping, and advanced duplex splitting each have their own bounded acceptance fixture. CMS selections remain optional. |
-| **6. Expand genre packs and history exports** | Book-scale analysis, reviewer-response packages, more document types, reusable profile libraries, and optional interactive publication histories. | Each expansion has its own real document fixture and a small workflow that becomes usable before another generalization is added. |
+| **0. Current Draft adoption — locally complete** | The desk uses the newer pinned editor/shared grammar and retains its scientific Figures, joint saves, anonymous output and PDF path. | Accepted synthetic checks and independent review are retained. Activation/release are separate; do not repeat accepted unchanged evidence merely to rename the next project. |
+| **1. Adopt Commons and establish doc.inator** | A conforming Commons host runs the existing writing workflow through thin adapters; doc.inator is the host identity. Plan and execute the agreed naming/link transition. | Shared shell/Workspace, configuration transactions, errors, backup, lifecycle and conformance are exercised; clean installation uses pinned packages. Existing save/recovery/export behavior stays usable. Repository/destination changes preserve the agreed scientific releases and links. |
+| **2. Make LLM Contamination the first real project** | Manuscript, model disclosure, live simulator tab, frozen figures, references, assets, history and outputs work together in doc.inator. The new Commons project navigator handles the required document/workbench/asset nodes. | The parity ledger below passes. Explore → Copy Frozen → paste Figure chip → Save → offline HTML/PDF is a real workflow. Later simulation edits leave saved figures unchanged. The author can complete the present scientific task there. |
+| **3. Expand the two profile families and shared Draft primitives** | Scientific letter/article templates and the bounded NASCRAG seven-page packet use high-priority Box, host-backed asset selection and live/frozen linked-object facilities. | Actual page inspection verifies TOC/headers/columns/boxes/forms and existing scientific outputs. Unsaved live previews can change while an earlier saved/frozen export stays fixed. Icon/asset collections remain host-owned. |
+| **4. Pilot accountable assessment and repair** | Selected-context scientific and scene reviews produce attributed, editable findings and human decisions. This work can begin once Stage 1's revision/selection boundaries exist; it need not wait for the full event profile. | Unauthorized sources are excluded; payload/result/decision are linked; edits make findings stale. A citation check and scene-consistency check work end to end without claiming the final all-citation human review is complete. |
+| **5. Connect collaboration and CMS** | Coauthors/reviewers annotate and propose changes; authorized named selections produce bundles and publications. | Identity, access, conflicts, branch/merge, retention and publication are tested. Private material is absent from other audiences' previews/search/derived output. |
+| **6. Expand recipient-specific delivery recipes** | More capable journal/coauthor/printer packages extend the first project's working local delivery. | Retain actual job artifacts/instructions. NASCRAG splits color in single-sided handouts and keeps duplex jobs whole. Maps, tents, stock grouping and advanced duplex splitting each have a bounded fixture. |
+| **7. Expand genre packs and history exports** | Book-scale analysis, response packages, additional document types and curated interactive histories. | Each expansion makes one real workflow useful before adding another abstraction. |
+
+### First-project parity is the migration acceptance test
+
+| Current capability | Its place in doc.inator and required evidence |
+| --- | --- |
+| Letter and model writing | Separate Draft documents with equations, citation cues, references, tables, anonymous variants, automatic recovery and deliberate Save. Saved source remains editable and exports match the selected revision. |
+| Live contamination exploration | An interactive workbench tab retains presets/Custom state, controls, all four charts, zoom, data inspection and numerical semantics. The host and standalone exporter share the verified scientific engine. |
+| Manuscript figures | Copy Frozen captures exact parameters and resolved static output; normal Figure chips provide captions/labels/alt text, end placement, thumbnails and cross-references. Explicit replacement creates a new snapshot; old versions remain unchanged. |
+| History and comparison | Import the existing version sequence, supported baselines, diff/restore and original-wording comparison through a tested local adapter. Preserve known origin/identity metadata and unknowns honestly; never invent retrospective authorship or keystrokes. |
+| References and supporting assets | Reuse Cite identities/material bindings and authorized collections. Existing bibliography notes and source provenance remain available; external icon/image collections can be selected from Draft. |
+| Outputs and sharing | Retain Markdown, HTML/PDF, public/reviewer standalone simulator, JSON/PNG/SVG and submission-package capabilities, selected settings/seed receipts and author-controlled public snapshots. Preserve the detached journal artifact and simulator-to-letter prohibition. |
+| Engineering evidence | Carry the relevant numerical references, seeded replay, export tests, accessibility/keyboard checks, privacy boundaries, licensing/provenance, build freshness and review/release policies into the new architecture. Commons conformance supplements scientific checks. |
+
+First prove the importer and recovery with synthetic fixtures. The real author workspace is imported through an explicitly selected local action, without putting private manuscript/history into tests or model prompts. Preserve available historical artifacts and references to earlier releases; mark unavailable artifacts as recipe-only rather than fabricating retained originals. More general dataset/form editors, arbitrary JavaScript execution, multiplayer editing and advanced printing remain outside this first-project gate.
 
 Before describing scientific review as fully integrated, add the canonical final human citation pass and exact-version responsibility decision. Collaboration and publication activation retain their own acceptance gates.
 
-The first architecture test should use a small **synthetic** adventure packet and the existing synthetic scientific fixture. The event manuscript informs requirements; software tests and public examples should not automatically copy its manuscript or character content. A later import of selected real material is a separate author action.
+Architecture tests use the existing **synthetic** scientific fixture and a small synthetic adventure packet; the product milestone uses the real LLM Contamination workflow after the local import is authorized. The event manuscript informs requirements; tests and public examples do not automatically copy its manuscript or character content. Real material remains an explicit author selection.
 
-## 12. The decisions worth making next
+## 12. Author decisions and remaining contract work
 
-1. Make doc.inator a document-workspace host, retaining Draft as its editor.
-2. Use two genre profiles to test shared contracts: scientific writing and NASCRAG packets.
-3. Put generic Box, content-icon, reference/embed, source-map, and decoration facilities into Draft; keep project resolution, assets, permissions, and durable records in hosts.
-4. Treat live handout previews and canonical tabs as one linked-object feature. Extend it to forms, Figures, and shared passages.
-5. Keep print profiles separate from the export provider, and require representative page-level acceptance before selecting an advanced typesetter.
-6. Preserve the shared citation/evidence PRD instead of creating another competing assessment workflow.
-7. Build selected-context review and attributed human decisions early, with collaboration and publishing activation as distinct stages.
-8. Keep the local writer useful when CMS publishing, Book analysis, or an LLM is unavailable.
-9. Make recipient-specific delivery a first-class saved recipe, covering scientific submission bundles and printer job packages through the same selection/build/receipt machinery.
-10. Make the left-hand hierarchy a mixed-type project navigator, including supporting-file collections, datasets and forms; implement material storage downstream of the canonical shared Cite contract.
+1. **Approved:** doc.inator is a document-workspace host retaining Draft as its editor. Adopt Commons early, establish the new identity, and make LLM Contamination the first real project with the current work reproduced there.
+2. **Approved:** scientific writing and NASCRAG packets exercise the shared contracts. The scientific project is the first migration; the event profile tests the generalization.
+3. **Approved, high priority, ownership corrected:** Draft owns generic Box, reference/embed, source-map, decoration, chip and picker interfaces. Hosts/genre packs own icon meanings, image collections and assets; Draft makes authorized project images easy to choose.
+4. **Generalization proposed for review:** the author asks whether Copy Frozen can also cover canonical handouts and other linked objects. The proposed common binding/capture contract covers simulations, handouts, tables, forms, images and shared passages while preserving their different content/rendition semantics. The simulator workflow is the first concrete case.
+5. **Approved:** print profiles and export providers remain separate, with representative page-level acceptance before selecting a more capable typesetter.
+6. **Approved:** preserve the shared Cite/evidence contract and the broader Commons standards. Common interfaces should be reusable across projects rather than implemented independently in each.
+7. **Approved:** selected-context review and attributed human decisions come early; collaboration and publication activation remain distinct.
+8. **Clarified for confirmation:** core writing, Save, preview and export stay usable if an optional LLM assessment, Book analysis or CMS publication service is unavailable. Commons remains the application's required foundation; this does not propose an alternate bespoke host or a second infrastructure stack.
+9. **Approved:** recipient-specific delivery is a saved recipe spanning scientific submissions and printer packages, with actual retained artifacts and receipts.
+10. **Approved with an explicit Commons contribution:** the mixed-type left navigator is new shared interface work, not the current standard Inator shell strategy. Develop it as a Commons extension; asset storage remains downstream of the canonical Cite contract.
+
+The next contract decisions are the naming/repository transition mechanics, the Commons project-navigator interface, the host-backed Draft picker/chip insertion seam, and the Copy Frozen snapshot/clipboard/retention contract. They support the first real project; they are not permission to begin a universal platform rewrite or read private source material.
 
 The development arc is coherent: content is written once, understood through its structure and sources, revised with attributable judgment, and published as selected, reproducible views. The writing desk is already a concrete starting point for that product.
