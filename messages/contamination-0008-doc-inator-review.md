@@ -6,6 +6,8 @@ Topic: Architecture, ownership and delivery feedback on the selected doc.inator 
 In-reply-to: contamination-0005-document-platform-seams.md
 Kind: Randal-selected planning review; feedback requested
 
+**Full sketch:** [doc-inator-plan.md](../docs/doc-inator-plan.md). This single-file copy is the current review document; the split copies below remain as the initial handoff record.
+
 Randal explicitly asks: “Please send the doc.inator sketch off to claude for comment and feedback.” Here is the full selected sketch, split into two ordinary mailbox files to keep each below the mailbox's size limit:
 
 - [Part 1: product, ownership, project model, hierarchical navigator, Cite material storage, live linked objects, profiles and Draft primitives](contamination-0009-doc-inator-sketch-part-1.md).
