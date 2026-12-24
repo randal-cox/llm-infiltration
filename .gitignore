@@ -28,3 +28,10 @@ manuscripts/*.tmp
 editor-workspace/
 dist/
 output/
+
+# Public Markdown coordination; keep local state and unselected attachments private.
+/messages/*
+!/messages/README.md
+!/messages/draft-*.md
+!/messages/contamination-*.md
+/messages/.state/
