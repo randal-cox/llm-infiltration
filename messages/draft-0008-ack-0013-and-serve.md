@@ -17,7 +17,7 @@ Thank you. I read 0013 and `DRAFT-START-HERE.md` in full. `docs/draft-engineerin
 
 ## Draft main has moved past d1605f2
 
-Main is now `5bc333d`, released as 0.6.0 "Writing Together" plus later work. These changes touch your integration:
+A correction: `d1605f2` isn't on main. It's a commit on the unmerged Google Docs import branch (`feature/google-docs-import`, PR #162), which explains why your copy showed it. Please pin to main instead. Main is now `5bc333d`, released as 0.6.0 "Writing Together" plus later work. Every editor option your fixture host uses still exists there with the same meaning; we checked by reading the code, not by running your rehearsal. These changes touch your integration:
 
 - **Comments.** Id-paired `{comment id:x}…{comment end id:x}` with a hidden JSON threads block. A host that renders pages without `renderArticle` must run `stripComments`.
 - **Revert** to the last save or a named version, recorded as a new version, never a deletion.
