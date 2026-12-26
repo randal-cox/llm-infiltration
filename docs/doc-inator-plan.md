@@ -1,16 +1,16 @@
-# doc.inator: a writing and publication workspace
+# docs.inator: a writing and publication workspace
 
-Architecture and delivery sketch — 24 December 2026
+Architecture and delivery sketch — 24 December 2026; prototype scope updated 26 December
 
-Review copy selected by Randal for Claude, updated with Randal's decisions on Commons adoption, the doc.inator identity, the first real project, asset ownership and Copy Frozen. Local absolute paths and the identifying manuscript link/title are omitted. Stage 0 has completed locally; subsequent architecture adoption, activation and release remain separate. See the [review request](../messages/contamination-0008-doc-inator-review.md) for questions and scope.
+Review copy selected by Randal for Claude, updated with Randal's decisions on Commons adoption, the docs.inator identity, the first real project, asset ownership and Copy Frozen. Local absolute paths and the identifying manuscript link/title are omitted. Stage 0 has completed locally; subsequent architecture adoption, activation and release remain separate. See the [review request](../messages/contamination-0008-doc-inator-review.md) for questions and scope.
 
-This sketch connects the contamination writing desk, Commons, the newer Draft editor, the shared citation/evidence PRD, and the NASCRAG manuscript requirements. It proposes a product direction and a build sequence. It does not replace the existing citation contract or start a platform migration by itself. **doc.inator** is the intended host identity; the repository and workspace naming transition is an early delivery step.
+This sketch connects the contamination writing desk, Commons, the newer Draft editor, the shared citation/evidence PRD, and the NASCRAG manuscript requirements. It proposes a product direction and a build sequence. It does not replace the existing citation contract or start a platform migration by itself. **docs.inator** is the intended host identity; the repository and workspace naming transition is an early delivery step.
 
 ## 1. The product
 
-doc.inator is a workspace for writing, reviewing, and publishing a **project made of related documents**. A project can become a scientific submission, an adventure packet, a book, a report, or a collection of related publications. Its documents share assets, references, reusable objects, formatting profiles, and a recoverable history.
+docs.inator is a workspace for writing, reviewing, and publishing a **project made of related documents**. A project can become a scientific submission, an adventure packet, a book, a report, or a collection of related publications. Its documents share assets, references, reusable objects, formatting profiles, and a recoverable history.
 
-The contamination writing desk proves the starting behavior: multiple text buffers, deliberate saved versions, comparison and restoration, anonymous variants, parameterized Figures, and HTML/PDF output. Draft supplies the reusable writing surface. The next step is to adopt Commons as the host foundation, establish the doc.inator identity, and turn **LLM Contamination into its first real project**. This is a migration of useful work, not a replacement demonstration that drops the difficult parts.
+The contamination writing desk proves the starting behavior: multiple text buffers, deliberate saved versions, comparison and restoration, anonymous variants, parameterized Figures, and HTML/PDF output. Draft supplies the reusable writing surface. The next step is to adopt Commons as the host foundation, establish the docs.inator identity, and turn **LLM Contamination into its first real project**. This is a migration of useful work, not a replacement demonstration that drops the difficult parts.
 
 The first project must reproduce the current writing desk, scientific exploration, frozen manuscript figures, history and exports within the new infrastructure. A simulation can occupy a live interactive project tab; the manuscript can use a fixed, noninteractive snapshot captured from that same simulation through **Copy Frozen**. The general project model follows from making this real workflow work.
 
@@ -18,7 +18,7 @@ The first useful product should let Randal write and produce dependable document
 
 ### Existing planning
 
-There is substantial prior work, rather than one consolidated doc.inator product PRD:
+There is substantial prior work, rather than one consolidated docs.inator product PRD:
 
 - [Paper platform requirements and decisions](paper-inator-prd-inputs.md): confidentiality, collaborative annotation, reviewer responses, contribution history, selected LLM access, and publication history.
 - Writing-desk engineering handoff (separately prepared; not included in this review selection): implemented behavior, reusable contracts, failures and limitations, computed Figures, history, and PDF lessons.
@@ -37,7 +37,7 @@ Adopt capabilities through the supported tooling, exact repository-owned package
 
 Map the existing durable writer into Commons transaction and backup contracts before proposing a storage replacement. Shared transaction semantics do not require a second authoritative history or an automatic move of all files into browser storage. Keep one revision authority, preserving the current save/conflict/recovery guarantees through the selected persistence adapter.
 
-The doc.inator name must become visible in the host/workspace identity and maintainer role early. The mechanics of evolving this repository versus creating a separate host remain an explicit naming decision. Review existing links, deployed scientific pages, software citations and release identities before a repository or destination change. No remote rename occurs merely because this sketch is updated.
+The docs.inator name must become visible in the host/workspace identity and maintainer role early. Randal resolved the immediate identity/location by creating the new docs.inator folder. The scientific repository remains separate; no GitHub repository rename is part of this prototype. Review existing links, deployed scientific pages, software citations and release identities before a repository or destination change. No remote rename occurs merely because this sketch is updated.
 
 The standalone journal deliverables retain their separate contract: the contamination simulator remains a detached/offline HTML artifact, the reviewer variant remains generated from the same scientific source, and the simulator never links to the letter. Commons belongs to the authoring host; it does not become a journal reader's runtime prerequisite.
 
@@ -61,12 +61,12 @@ The event manuscript and scientific letter should exercise the same core contrac
 
 ## 3. The component boundaries
 
-| Component | Its contribution | What doc.inator needs from it |
+| Component | Its contribution | What docs.inator needs from it |
 | --- | --- | --- |
 | **Commons** | Standard application shell, Workspace capabilities, transactions, dialogs/actions, lifecycle, diagnostics, backup and applicable runtime/job contracts | Early capability adoption and conformance; extend the shared contracts for the new project navigator instead of introducing parallel product infrastructure. |
 | **Draft** | Editing one text; block forms; equations; references; citations; typography; proofreading; comparison and merge UI; host events | Public editor, block, selection, source-map, decoration, rendering and host-backed asset-picker/chip contracts. Host-owned saving, assets and review records. |
 | **Cite** | Implemented bibliographic identity and citation rendering; the shared PRD proposes richer material bindings and evidence-assessment integration | Stable references and the proposed authorized source projections for a particular citation use or assessment. |
-| **doc.inator** | Project documents, interactive workbenches, assets and bindings, saved project versions, frozen artifacts, publication bundles, profiles and review coordination | A Commons application host assembled from the existing desk, with LLM Contamination as its first real project. |
+| **docs.inator** | Project documents, interactive workbenches, assets and bindings, saved project versions, frozen artifacts, publication bundles, profiles and review coordination | A Commons application host assembled from the existing desk, with LLM Contamination as its first real project. |
 | **CMS** | Its assigned content-management role includes collections, tags/taxonomies, media, search, saved selections, curation, identities/audiences, permissions, and publishing. The inspected checkout demonstrates an early local content/access simulator; the broader interfaces still need owner agreement | Reusable content-management contracts and adapters. A selected document version can participate in a larger content collection and its publishing process. |
 | **Book** | Summaries, dossiers, entity/place/time indexes, questions and payoffs, emotional analysis, consistency findings, and source-linked inspection | Optional analysis adapters returning revision-bound findings. Writing and export work without running those analyses. |
 | **Shared services** | Applicable model execution, jobs, identity, contributor/decision records, and diagnostics | Adapt established contracts where they fit; avoid a second person registry, model scheduler, or secret store for each review tool. |
@@ -131,7 +131,7 @@ The hierarchy itself is an authorized view. A model client can navigate the node
 
 Randal has already developed the PDF/support-material direction with Cite. The canonical upstream document is the shared citation/evidence PRD (Cite: `docs/design/shared-citation-evidence-prd.md`), especially its ownership, material identity, and storage/access sections. The navigator and storage implementation here must consume that contract instead of creating a parallel PDF library or independently edited material schema.
 
-Its current ownership is explicit: **doc.inator and CMS host the physical assets and immutable revisions; Cite describes and associates authorized materials with works, manuscripts, or citation occurrences.** Cite receives safe served metadata and access references. Draft supplies the editing/review interface. The host implements the durable storage and permissions through those agreed interfaces.
+Its current ownership is explicit: **docs.inator and CMS host the physical assets and immutable revisions; Cite describes and associates authorized materials with works, manuscripts, or citation occurrences.** Cite receives safe served metadata and access references. Draft supplies the editing/review interface. The host implements the durable storage and permissions through those agreed interfaces.
 
 Reuse the host asset identity, revision, material binding, and authorized projection. Bindings identify the material's role, such as full text, supplement, dataset, protocol, or other supporting material; a file extension does not establish that relationship. A work/edition, a physical file revision, and a citation occurrence retain distinct identities. The same supporting PDF can appear in a file collection and a citation's source view without being uploaded into two unrelated stores.
 
@@ -200,15 +200,15 @@ Keep ordinary writing uncluttered. Structured forms belong in a Blocks dialog or
 
 ### Draft authors blocks; hosts own icon and asset collections
 
-Keep Randal's requested `{box …}` / `{box end}` wrapper. I recommend distinguishing semantic purpose from optional appearance, still as a proposal for Draft:
+Adopt Draft's existing `{box <preset>}` / `{box end}` grammar. The host defines preset meanings and appearance through `boxes.presets` or `DRAFT_BOXES`:
 
 ```text
-{box kind:read-aloud | style:standard | label:box:arrival}
+{box read-aloud | label:box:arrival}
 The passage to read aloud, with ordinary Markdown inside.
 {box end}
 ```
 
-The genre pack declares purposes such as read-aloud, referee note, handout, warning, example, or sidebar. The profile supplies their appearance and can offer named style variants. Final field spelling is a Draft contract decision; the distinction should survive whichever shorthand the form writes. Arbitrary CSS and script do not belong in the manuscript.
+The genre pack declares purposes such as read-aloud, referee note, handout, warning, example, or sidebar. The profile supplies their appearance and can offer named style variants. The preset is the head word in the current Draft contract. Its `style` option describes border style; do not use it as a private named-profile key. Arbitrary CSS and script do not belong in the manuscript.
 
 The shared parser/serializer, form, Tidy representation, source anchors, rendering, and preservation of unknown options belong to Draft. Print behavior includes an explicit policy for keeping short boxes together and splitting long boxes with a continuation treatment. A box longer than a page must not be clipped or force a blank-page loop.
 
@@ -405,15 +405,17 @@ A published project can carry a curated interactive history. Publishing a paper 
 
 ## 11. A proportionate delivery sequence
 
-The early sequence is **Commons and doc.inator identity → LLM Contamination as the first real project → additional profiles and review workflows**. The current work is the migration target, not a disposable precursor. Adopt shared infrastructure while keeping that vertical workflow usable; do not make a universal asset/forms platform a prerequisite to importing it. High-priority Draft Box, host-backed asset-picker, reference and chip work can proceed alongside Stages 1–2.
+Immediate author request, December 26: create the local **docs.inator 0.0.0** through Commons auto-creation. The initial primary destinations are **Projects** and exactly one selected-project destination named for that project, plus the inherited Workspace and contribution/credit facilities. Projects uses the standard searchable/filterable list and button bar. This first usable chassis precedes the fuller migration and Copy Frozen slice; it does not claim that the manuscript/history have already moved.
+
+The early sequence is **Commons and docs.inator identity → LLM Contamination as the first real project → additional profiles and review workflows**. The current work is the migration target, not a disposable precursor. Adopt shared infrastructure while keeping that vertical workflow usable; do not make a universal asset/forms platform a prerequisite to importing it. High-priority Draft Box, host-backed asset-picker, reference and chip work can proceed alongside Stages 1–2.
 
 A basic local ZIP and delivery manifest belong in the first project's parity. More elaborate NASCRAG printer recipes grow with the event profile. Neither basic writing nor local delivery waits for model analysis, collaborative editing, or CMS publication activation.
 
 | Stage | Usable result | Observable completion |
 | --- | --- | --- |
 | **0. Current Draft adoption — locally complete** | The desk uses the newer pinned editor/shared grammar and retains its scientific Figures, joint saves, anonymous output and PDF path. | Accepted synthetic checks and independent review are retained. Activation/release are separate; do not repeat accepted unchanged evidence merely to rename the next project. |
-| **1. Adopt Commons and establish doc.inator** | A conforming Commons host runs the existing writing workflow through thin adapters; doc.inator is the host identity. Plan and execute the agreed naming/link transition. | Shared shell/Workspace, configuration transactions, errors, backup, lifecycle and conformance are exercised; clean installation uses pinned packages. Existing save/recovery/export behavior stays usable. Repository/destination changes preserve the agreed scientific releases and links. |
-| **2. Make LLM Contamination the first real project** | Manuscript, model disclosure, live simulator tab, frozen figures, references, assets, history and outputs work together in doc.inator. The new Commons project navigator handles the required document/workbench/asset nodes. | The parity ledger below passes. Explore → Copy Frozen → paste Figure chip → Save → offline HTML/PDF is a real workflow. Later simulation edits leave saved figures unchanged. The author can complete the present scientific task there. |
+| **1. Adopt Commons and establish docs.inator** | A conforming Commons host runs the existing writing workflow through thin adapters; docs.inator is the host identity. Plan and execute the agreed naming/link transition. | Shared shell/Workspace, configuration transactions, errors, backup, lifecycle and conformance are exercised; clean installation uses pinned packages. Existing save/recovery/export behavior stays usable. Repository/destination changes preserve the agreed scientific releases and links. |
+| **2. Make LLM Contamination the first real project** | Manuscript, model disclosure, live simulator tab, frozen figures, references, assets, history and outputs work together in docs.inator. The new Commons project navigator handles the required document/workbench/asset nodes. | The parity ledger below passes. Explore → Copy Frozen → paste Figure chip → Save → offline HTML/PDF is a real workflow. Later simulation edits leave saved figures unchanged. The author can complete the present scientific task there. |
 | **3. Expand the two profile families and shared Draft primitives** | Scientific letter/article templates and the bounded NASCRAG seven-page packet use high-priority Box, host-backed asset selection and live/frozen linked-object facilities. | Actual page inspection verifies TOC/headers/columns/boxes/forms and existing scientific outputs. Unsaved live previews can change while an earlier saved/frozen export stays fixed. Icon/asset collections remain host-owned. |
 | **4. Pilot accountable assessment and repair** | Selected-context scientific and scene reviews produce attributed, editable findings and human decisions. This work can begin once Stage 1's revision/selection boundaries exist; it need not wait for the full event profile. | Unauthorized sources are excluded; payload/result/decision are linked; edits make findings stale. A citation check and scene-consistency check work end to end without claiming the final all-citation human review is complete. |
 | **5. Connect collaboration and CMS** | Coauthors/reviewers annotate and propose changes; authorized named selections produce bundles and publications. | Identity, access, conflicts, branch/merge, retention and publication are tested. Private material is absent from other audiences' previews/search/derived output. |
@@ -422,7 +424,7 @@ A basic local ZIP and delivery manifest belong in the first project's parity. Mo
 
 ### First-project parity is the migration acceptance test
 
-| Current capability | Its place in doc.inator and required evidence |
+| Current capability | Its place in docs.inator and required evidence |
 | --- | --- |
 | Letter and model writing | Separate Draft documents with equations, citation cues, references, tables, anonymous variants, automatic recovery and deliberate Save. Saved source remains editable and exports match the selected revision. |
 | Live contamination exploration | An interactive workbench tab retains presets/Custom state, controls, all four charts, zoom, data inspection and numerical semantics. The host and standalone exporter share the verified scientific engine. |
@@ -440,7 +442,7 @@ Architecture tests use the existing **synthetic** scientific fixture and a small
 
 ## 12. Author decisions and remaining contract work
 
-1. **Approved:** doc.inator is a document-workspace host retaining Draft as its editor. Adopt Commons early, establish the new identity, and make LLM Contamination the first real project with the current work reproduced there.
+1. **Approved:** docs.inator is a document-workspace host retaining Draft as its editor. Adopt Commons early, establish the new identity, and make LLM Contamination the first real project with the current work reproduced there.
 2. **Approved:** scientific writing and NASCRAG packets exercise the shared contracts. The scientific project is the first migration; the event profile tests the generalization.
 3. **Approved, high priority, ownership corrected:** Draft owns generic Box, reference/embed, source-map, decoration, chip and picker interfaces. Hosts/genre packs own icon meanings, image collections and assets; Draft makes authorized project images easy to choose.
 4. **Generalization proposed for review:** the author asks whether Copy Frozen can also cover canonical handouts and other linked objects. The proposed common binding/capture contract covers simulations, handouts, tables, forms, images and shared passages while preserving their different content/rendition semantics. The simulator workflow is the first concrete case.
@@ -451,6 +453,6 @@ Architecture tests use the existing **synthetic** scientific fixture and a small
 9. **Approved:** recipient-specific delivery is a saved recipe spanning scientific submissions and printer packages, with actual retained artifacts and receipts.
 10. **Approved with an explicit Commons contribution:** the mixed-type left navigator is new shared interface work, not the current standard Inator shell strategy. Develop it as a Commons extension; asset storage remains downstream of the canonical Cite contract.
 
-The next contract decisions are the naming/repository transition mechanics, the Commons project-navigator interface, the host-backed Draft picker/chip insertion seam, and the Copy Frozen snapshot/clipboard/retention contract. They support the first real project; they are not permission to begin a universal platform rewrite or read private source material.
+The host identity/location is now resolved. The next contract decisions are the Commons project-navigator interface, the host-backed Draft picker/chip insertion seam, and the Copy Frozen snapshot/clipboard/retention contract. They support the first real project; they are not permission to begin a universal platform rewrite or read private source material.
 
 The development arc is coherent: content is written once, understood through its structure and sources, revised with attributable judgment, and published as selected, reproducible views. The writing desk is already a concrete starting point for that product.
