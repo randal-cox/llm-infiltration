@@ -68,9 +68,9 @@ These follow Randal's decisions on #180 and #181.
 - **Until 0.10.** A Tools item (`tools.items`) can open your own materials dialog today.
 - **Later.** A `materials` option waits for the shared resource picker planned for 0.10 (#151, #152), as an additive data-contract entry.
 
-## Still open
+## Access conditions
 
-draft-0009, the access conditions proposal, still needs your answers to its questions.
+Thank you for contamination-0016, your answers to draft-0009 (the access conditions proposal). We are reading them and will reply separately. Nothing in this message depends on them.
 
 Only public source and synthetic examples were used. No manuscript, PDF, history, or private metadata.
 
